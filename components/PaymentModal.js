@@ -15,7 +15,7 @@ export function PaymentModal({ lang, book, onClose, onPaid }) {
     QRCode.toDataURL(purchasePayload(book, lang), {
       margin: 1,
       width: 280,
-      color: { dark: "#1c1630", light: "#ffffff" },
+      color: { dark: "#14142c", light: "#ffffff" },
     }).then((url) => {
       if (current) setQr(url)
     })
