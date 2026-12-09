@@ -1,16 +1,32 @@
 "use client"
 
 import Link from "next/link"
-import { books, categories, booksIn } from "@/lib/books"
+import { booksIn } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
 import { Rail } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
 
 export default function HomePage() {
-  const { lang } = useApp()
-  const featured = books[0]
-  const text = featured[lang]
+  const { lang, books, categories, ready, catalogError } = useApp()
+  const featured = books.find((book) => book.featured) || books[0]
+  const text = featured?.[lang]
+
+  if (!ready) {
+    return (
+      <div className="page empty">
+        <p className="muted">{t(lang, "loading")}</p>
+      </div>
+    )
+  }
+
+  if (catalogError || !featured) {
+    return (
+      <div className="page empty">
+        <p>{t(lang, "catalogError")}</p>
+      </div>
+    )
+  }
 
   return (
     <div className="page">
@@ -33,7 +49,7 @@ export default function HomePage() {
           key={category.slug}
           title={category[lang]}
           href={`/category/${category.slug}`}
-          books={booksIn(category.slug)}
+          books={booksIn(books, category.slug)}
         />
       ))}
     </div>

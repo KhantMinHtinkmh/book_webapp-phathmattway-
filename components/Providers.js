@@ -1,6 +1,7 @@
 "use client"
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { loadBook, loadCatalog } from "@/lib/catalog"
 
 const AppContext = createContext(null)
 
@@ -24,14 +25,28 @@ export function Providers({ children }) {
   const [ready, setReady] = useState(false)
   const [player, setPlayer] = useState(null)
   const [voiceNote, setVoiceNote] = useState(false)
+  const [categories, setCategories] = useState([])
+  const [books, setBooks] = useState([])
+  const [catalogError, setCatalogError] = useState("")
   const utteranceRef = useRef(null)
+  const booksRef = useRef([])
+  booksRef.current = books
 
   useEffect(() => {
     const stored = localStorage.getItem(LANG_KEY)
     if (stored === "my" || stored === "en") setLangState(stored)
     setLibrary(readList(LIBRARY_KEY))
     setOwned(readList(OWNED_KEY))
-    setReady(true)
+    loadCatalog()
+      .then(({ categories: nextCategories, books: nextBooks }) => {
+        setCategories(nextCategories)
+        setBooks(nextBooks)
+        setCatalogError("")
+      })
+      .catch(() => {
+        setCatalogError("catalog")
+      })
+      .finally(() => setReady(true))
   }, [])
 
   useEffect(() => {
@@ -125,6 +140,21 @@ export function Providers({ children }) {
     speak(book, speechLang)
   }
 
+  const ensureBook = useCallback(async (slug) => {
+    const current = booksRef.current.find((book) => book.slug === slug)
+    if (current?.en?.summary?.length) return current
+    const full = await loadBook(slug)
+    if (!full) return current || null
+    setBooks((list) => {
+      const index = list.findIndex((book) => book.slug === slug)
+      if (index === -1) return [...list, full]
+      const next = list.slice()
+      next[index] = full
+      return next
+    })
+    return full
+  }, [])
+
   const value = useMemo(
     () => ({
       lang,
@@ -138,8 +168,12 @@ export function Providers({ children }) {
       voiceNote,
       togglePlay,
       stop,
+      categories,
+      books,
+      catalogError,
+      ensureBook,
     }),
-    [lang, ready, library, owned, player, voiceNote]
+    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

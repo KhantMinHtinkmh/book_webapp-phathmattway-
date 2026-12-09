@@ -2,8 +2,7 @@
 
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { useState } from "react"
-import { getBook } from "@/lib/books"
+import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
 import { useApp } from "@/components/Providers"
@@ -11,9 +10,27 @@ import { useApp } from "@/components/Providers"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const book = getBook(slug)
-  const { lang, library, owned, toggleSaved, togglePlay, player, voiceNote } = useApp()
+  const { lang, library, owned, toggleSaved, togglePlay, player, voiceNote, books, ready, ensureBook } = useApp()
+  const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
+
+  useEffect(() => {
+    let current = true
+    ensureBook(slug).then((next) => {
+      if (current) setBook(next)
+    })
+    return () => {
+      current = false
+    }
+  }, [slug, ensureBook])
+
+  if (!ready && !book) {
+    return (
+      <div className="page empty">
+        <p className="muted">{t(lang, "loading")}</p>
+      </div>
+    )
+  }
 
   if (!book) {
     return (
@@ -98,8 +115,8 @@ export default function BookPage() {
       {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
       {notice ? <p className="voice-note">{notice}</p> : null}
       <div className="summary">
-        {text.summary.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        {text.summary.map((paragraph, index) => (
+          <p key={`${book.slug}-${index}`}>{paragraph}</p>
         ))}
       </div>
       <Link href={`/book/${book.slug}/buy`} className="buy">

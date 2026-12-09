@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { books } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 
@@ -16,7 +15,7 @@ const links = [
 
 export function Shell({ children }) {
   const pathname = usePathname()
-  const { lang, setLang, player, stop } = useApp()
+  const { lang, setLang, player, stop, books } = useApp()
   const showBrand = pathname === "/" || pathname === "/categories" || pathname === "/profile"
   const playing = player && player.status !== "idle" ? books.find((book) => book.slug === player.slug) : null
 

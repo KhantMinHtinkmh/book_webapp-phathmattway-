@@ -1,12 +1,11 @@
 "use client"
 
-import { books } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { BookCard } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
 
 export default function LibraryPage() {
-  const { lang, library, owned } = useApp()
+  const { lang, library, owned, books } = useApp()
   const saved = books.filter((book) => library.includes(book.slug) && !owned.includes(book.slug))
   const purchased = books.filter((book) => owned.includes(book.slug))
 

@@ -1,5 +1,7 @@
 {
   "brand": "Phat Hmat Tway",
+  "loading": "Loading the shelf…",
+  "catalogError": "The catalog could not be loaded. Check the database connection.",
   "brandMy": "Phat Hmat Tway",
   "tagline": "Read a summary. Listen. Then buy the book.",
   "home": "Home",

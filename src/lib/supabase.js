@@ -1,11 +1,11 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from "@supabase/supabase-js"
 
-const url = process.env.SUPABASE_URL
-const key = process.env.SUPABASE_PUBLISHABLE_KEY
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY
 
 if (!url || !key) {
   throw new Error(
-    'Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Copy .env.example to .env and add the publishable key.'
+    "Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Copy .env.example to .env and add the publishable key."
   )
 }
 

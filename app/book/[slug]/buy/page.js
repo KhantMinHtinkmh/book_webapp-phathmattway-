@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import QRCode from "qrcode"
-import { formatPrice, getBook } from "@/lib/books"
+import { formatPrice } from "@/lib/books"
 import { purchasePayload } from "@/lib/payment"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
@@ -12,9 +12,19 @@ import { useApp } from "@/components/Providers"
 
 export default function BuyPage() {
   const { slug } = useParams()
-  const book = getBook(slug)
-  const { lang } = useApp()
+  const { lang, books, ensureBook, ready } = useApp()
+  const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [qr, setQr] = useState("")
+
+  useEffect(() => {
+    let current = true
+    ensureBook(slug).then((next) => {
+      if (current) setBook(next)
+    })
+    return () => {
+      current = false
+    }
+  }, [slug, ensureBook])
 
   useEffect(() => {
     if (!book) return
@@ -30,6 +40,14 @@ export default function BuyPage() {
       current = false
     }
   }, [book, lang])
+
+  if (!ready && !book) {
+    return (
+      <div className="page empty">
+        <p className="muted">{t(lang, "loading")}</p>
+      </div>
+    )
+  }
 
   if (!book) {
     return (

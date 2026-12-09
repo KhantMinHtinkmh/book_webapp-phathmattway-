@@ -2,7 +2,7 @@
 
 A bilingual book-summary webapp. Readers can browse summaries in English and Burmese, listen to a summary in the browser, save books, and order the full ebook.
 
-The live shelf is sample writing so the app can be used before a catalog is loaded. The name stays Phat Hmat Tway in both languages.
+The name stays Phat Hmat Tway in both languages. The catalog lives in the Khant Min Htin Supabase project.
 
 ## Run
 
@@ -13,6 +13,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Copy `.env.example` to `.env` and add the publishable key.
+
 ## Change the wording
 
 Button labels, menus, and other interface text live in two files. Keep the same keys in both files and change only the text.
@@ -20,7 +22,7 @@ Button labels, menus, and other interface text live in two files. Keep the same 
 - `locales/en.json` for English
 - `locales/my.json` for Burmese
 
-Book titles, authors, and summaries are the catalog, not the interface. Edit those under `en` and `my` in `lib/books.js`.
+Book titles and summaries come from the `categories` and `books` tables in Supabase.
 
 ## Language and library
 
@@ -30,4 +32,8 @@ The listen button uses the device voice for English or Burmese. Buying a book sh
 
 ## Supabase
 
-The project can still reach the Khant Min Htin database. Copy `.env.example` to `.env`, add the publishable key, and run `npm run check:db`.
+The site reads published rows from `public.categories` and `public.books`. Admin logins from the old local database were not uploaded.
+
+```bash
+npm run check:db
+```

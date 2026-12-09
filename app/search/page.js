@@ -1,13 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { books } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { BookCard } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
 
 export default function SearchPage() {
-  const { lang } = useApp()
+  const { lang, books, ready } = useApp()
   const [query, setQuery] = useState("")
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -16,7 +15,7 @@ export default function SearchPage() {
       const haystack = [book.en.title, book.en.author, book.my.title, book.my.author].join(" ").toLowerCase()
       return haystack.includes(needle)
     })
-  }, [query])
+  }, [query, books])
 
   return (
     <div className="page">
@@ -28,7 +27,8 @@ export default function SearchPage() {
         placeholder={t(lang, "searchPlaceholder")}
         aria-label={t(lang, "search")}
       />
-      {results.length === 0 ? (
+      {!ready ? <p className="muted">{t(lang, "loading")}</p> : null}
+      {ready && results.length === 0 ? (
         <p className="muted">{t(lang, "noResults")}</p>
       ) : (
         <div className="shelf-grid">

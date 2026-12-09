@@ -188,11 +188,13 @@ button { cursor: pointer; }
 }
 .cat strong { font-size: 24px; letter-spacing: -0.03em; }
 .cat span { color: rgba(255,255,255,0.8); margin-top: 6px; }
-.cat-mind { background: linear-gradient(160deg, #ff8a4c, #8e1d3a); }
-.cat-literature { background: linear-gradient(160deg, #5b6cff, #1a1a40); }
-.cat-work { background: linear-gradient(160deg, #f2c14e, #7a3e12); color: #241508; }
-.cat-work span { color: rgba(36, 21, 8, 0.75); }
-.cat-history { background: linear-gradient(160deg, #7fd1c2, #143f4f); }
+.category-grid .cat:nth-child(6n + 1) { background: linear-gradient(160deg, #ff8a4c, #8e1d3a); }
+.category-grid .cat:nth-child(6n + 2) { background: linear-gradient(160deg, #5b6cff, #1a1a40); }
+.category-grid .cat:nth-child(6n + 3) { background: linear-gradient(160deg, #f2c14e, #7a3e12); color: #241508; }
+.category-grid .cat:nth-child(6n + 3) span { color: rgba(36, 21, 8, 0.75); }
+.category-grid .cat:nth-child(6n + 4) { background: linear-gradient(160deg, #7fd1c2, #143f4f); }
+.category-grid .cat:nth-child(6n + 5) { background: linear-gradient(160deg, #e07a9a, #4a1530); }
+.category-grid .cat:nth-child(6n) { background: linear-gradient(160deg, #8fd48a, #1d3d24); }
 
 .search-input {
   width: 100%;
