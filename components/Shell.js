@@ -37,14 +37,16 @@ export function Shell({ children }) {
             <div>
               <p className="brand">Phat Hmat Tway</p>
             </div>
-            <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
-              <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
-                EN
-              </button>
-              <button type="button" className={lang === "my" ? "on" : ""} onClick={() => setLang("my")}>
-                MY
-              </button>
-            </div>
+            {pathname !== "/" ? (
+              <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
+                <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
+                  EN
+                </button>
+                <button type="button" className={lang === "my" ? "on" : ""} onClick={() => setLang("my")}>
+                  MY
+                </button>
+              </div>
+            ) : null}
           </header>
         ) : null}
 
