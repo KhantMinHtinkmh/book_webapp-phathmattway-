@@ -1019,10 +1019,29 @@ button { cursor: pointer; }
   box-shadow: var(--shadow);
   background: var(--bg-raised);
 }
-.home-banner-slide {
+.home-banner-track {
   display: block;
   position: relative;
-  min-height: 160px;
+  width: 100%;
+  min-height: min(42vw, 280px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.home-banner-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(18px) scale(1.02);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+.home-banner-slide.on {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  z-index: 1;
 }
 .home-banner-slide img {
   display: block;
@@ -1039,6 +1058,7 @@ button { cursor: pointer; }
   gap: 4px;
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.8s ease, transform 0.8s ease;
 }
 .home-banner-copy strong { font-size: 22px; }
 .home-banner-copy em { font-style: normal; opacity: 0.9; }
@@ -1048,7 +1068,7 @@ button { cursor: pointer; }
   bottom: 14px;
   display: flex;
   gap: 6px;
-  z-index: 1;
+  z-index: 2;
 }
 .home-banner-dots button {
   width: 8px;
@@ -1059,6 +1079,9 @@ button { cursor: pointer; }
   background: rgba(255, 255, 255, 0.45);
 }
 .home-banner-dots button.on { background: white; }
+@media (prefers-reduced-motion: reduce) {
+  .home-banner-slide { transition: none; }
+}
 .admin-banner-list { display: grid; gap: 16px; margin-top: 18px; }
 .admin-banner-card {
   display: grid;

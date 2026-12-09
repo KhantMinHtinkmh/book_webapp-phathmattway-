@@ -1,8 +1,6 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useState } from "react"
-import { safeBannerHref } from "@/lib/admin"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 
@@ -20,44 +18,40 @@ export function HomeBanner() {
 
   if (!banners?.length) return null
 
-  const banner = banners[index % banners.length]
-  const href = safeBannerHref(banner.href)
-  const inner = (
-    <>
-      <img src={banner.image_url} alt={banner.title || t(lang, "banner")} />
-      {banner.title || banner.subtitle ? (
-        <span className="home-banner-copy">
-          {banner.title ? <strong>{banner.title}</strong> : null}
-          {banner.subtitle ? <em>{banner.subtitle}</em> : null}
-        </span>
-      ) : null}
-    </>
-  )
+  const current = index % banners.length
+
+  function showNext() {
+    if (banners.length < 2) return
+    setIndex((value) => (value + 1) % banners.length)
+  }
 
   return (
     <section className="home-banner" aria-label={t(lang, "banner")}>
-      {href ? (
-        href.startsWith("/") ? (
-          <Link href={href} className="home-banner-slide">
-            {inner}
-          </Link>
-        ) : (
-          <a href={href} className="home-banner-slide" target="_blank" rel="noreferrer">
-            {inner}
-          </a>
-        )
-      ) : (
-        <div className="home-banner-slide">{inner}</div>
-      )}
+      <button type="button" className="home-banner-track" onClick={showNext}>
+        {banners.map((banner, i) => (
+          <div key={banner.id} className={`home-banner-slide${i === current ? " on" : ""}`} aria-hidden={i !== current}>
+            <img src={banner.image_url} alt={i === current ? banner.title || t(lang, "banner") : ""} />
+            {banner.title || banner.subtitle ? (
+              <span className="home-banner-copy">
+                {banner.title ? <strong>{banner.title}</strong> : null}
+                {banner.subtitle ? <em>{banner.subtitle}</em> : null}
+              </span>
+            ) : null}
+          </div>
+        ))}
+      </button>
       {banners.length > 1 ? (
         <div className="home-banner-dots">
           {banners.map((item, i) => (
             <button
               key={item.id}
               type="button"
-              className={i === index % banners.length ? "on" : ""}
+              className={i === current ? "on" : ""}
               aria-label={`${t(lang, "banner")} ${i + 1}`}
-              onClick={() => setIndex(i)}
+              onClick={(event) => {
+                event.stopPropagation()
+                setIndex(i)
+              }}
             />
           ))}
         </div>
