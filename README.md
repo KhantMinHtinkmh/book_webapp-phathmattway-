@@ -22,7 +22,7 @@ Button labels, menus, and other interface text live in two files. Keep the same 
 - `locales/en.json` for English
 - `locales/my.json` for Burmese
 
-Book titles and summaries come from the `categories` and `books` tables in Supabase.
+Book titles and summaries come from the `categories` and `books` tables in Supabase. Cover images live in `public/covers` as compressed WebP files, and each book row stores the path in `cover_url`.
 
 ## Language and library
 
