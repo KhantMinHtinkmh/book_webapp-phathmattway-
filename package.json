@@ -1,0 +1,11 @@
+{
+  "name": "book-webapp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:db": "node scripts/check-connection.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  }
+}
