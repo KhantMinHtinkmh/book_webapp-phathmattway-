@@ -118,6 +118,7 @@ export default function BookPage() {
         <PaymentModal
           lang={lang}
           book={book}
+          purchased={owned.includes(book.slug)}
           onClose={() => setPayOpen(false)}
           onPaid={async () => {
             ownBook(book.slug)

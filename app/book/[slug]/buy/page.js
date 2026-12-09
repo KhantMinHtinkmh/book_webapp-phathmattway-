@@ -10,7 +10,7 @@ import { useApp } from "@/components/Providers"
 export default function BuyPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, books, ensureBook, ready, ownBook, user } = useApp()
+  const { lang, books, ensureBook, ready, ownBook, user, owned } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
 
   useEffect(() => {
@@ -45,6 +45,7 @@ export default function BuyPage() {
       <PaymentModal
         lang={lang}
         book={book}
+        purchased={owned.includes(book.slug)}
         onClose={() => router.push(`/book/${book.slug}`)}
         onPaid={async () => {
           ownBook(book.slug)
