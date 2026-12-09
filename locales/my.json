@@ -89,5 +89,15 @@
   "adminAuthor": "စာရေးသူ",
   "adminSummary": "အနှစ်ချုပ်",
   "adminStatus": "အခြေအနေ",
-  "adminHint": "ဤစာမျက်နှာသည် အက်ဒမင်အကောင့်အတွက်သာ ဖြစ်သည်။ စာအုပ်စာရင်းကို ဤနေရာမှ ပြင်နိုင်သည်။"
+  "adminHint": "ဤစာမျက်နှာသည် အက်ဒမင်အကောင့်အတွက်သာ ဖြစ်သည်။ စာအုပ်စာရင်းကို ဤနေရာမှ ပြင်နိုင်သည်။",
+  "banner": "နဖူးစည်း",
+  "appearance": "အသွင်အပြင်",
+  "lightMode": "အလင်း",
+  "darkMode": "အမှောင်",
+  "adminBanners": "နဖူးစည်းများ",
+  "adminNewBanner": "နဖူးစည်း ထည့်မည်",
+  "adminBannerImage": "နဖူးစည်း ပုံ",
+  "adminBannerSubtitle": "စာတမ်း",
+  "adminBannerLink": "လင့်ခ်",
+  "adminBannerNeedImage": "နဖူးစည်းအတွက် ပုံရွေးပါ။"
 }

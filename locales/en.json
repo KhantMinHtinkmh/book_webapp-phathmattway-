@@ -89,5 +89,15 @@
   "adminAuthor": "Author",
   "adminSummary": "Summary",
   "adminStatus": "Status",
-  "adminHint": "This dashboard is only for admin accounts. Use it to edit the catalog."
+  "adminHint": "This dashboard is only for admin accounts. Use it to edit the catalog.",
+  "banner": "Banner",
+  "appearance": "Appearance",
+  "lightMode": "Light",
+  "darkMode": "Dark",
+  "adminBanners": "Banners",
+  "adminNewBanner": "Add banner",
+  "adminBannerImage": "Banner image",
+  "adminBannerSubtitle": "Caption",
+  "adminBannerLink": "Link",
+  "adminBannerNeedImage": "Choose an image for the banner."
 }

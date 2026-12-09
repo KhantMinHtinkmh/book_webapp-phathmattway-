@@ -8,6 +8,7 @@ import { supabase } from "@/src/lib/supabase"
 const AppContext = createContext(null)
 
 const LANG_KEY = "phm-lang"
+const THEME_KEY = "phm-theme"
 const LIBRARY_KEY = "phm-library"
 const OWNED_KEY = "phm-owned"
 
@@ -22,6 +23,7 @@ function readList(key) {
 
 export function Providers({ children }) {
   const [lang, setLangState] = useState("en")
+  const [theme, setThemeState] = useState("dark")
   const [library, setLibrary] = useState([])
   const [owned, setOwned] = useState([])
   const [ready, setReady] = useState(false)
@@ -29,6 +31,7 @@ export function Providers({ children }) {
   const [voiceNote, setVoiceNote] = useState(false)
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
+  const [banners, setBanners] = useState([])
   const [catalogError, setCatalogError] = useState("")
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -40,12 +43,15 @@ export function Providers({ children }) {
   useEffect(() => {
     const stored = localStorage.getItem(LANG_KEY)
     if (stored === "my" || stored === "en") setLangState(stored)
+    const storedTheme = localStorage.getItem(THEME_KEY)
+    if (storedTheme === "light" || storedTheme === "dark") setThemeState(storedTheme)
     setLibrary(readList(LIBRARY_KEY))
     setOwned(readList(OWNED_KEY))
     loadCatalog()
-      .then(({ categories: nextCategories, books: nextBooks }) => {
+      .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners }) => {
         setCategories(nextCategories)
         setBooks(nextBooks)
+        setBanners(nextBanners)
         setCatalogError("")
       })
       .catch(() => {
@@ -103,9 +109,19 @@ export function Providers({ children }) {
     }
   }, [])
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme)
+  }, [theme])
+
   function setLang(next) {
     setLangState(next)
     localStorage.setItem(LANG_KEY, next)
+  }
+
+  function setTheme(next) {
+    setThemeState(next)
+    localStorage.setItem(THEME_KEY, next)
+    document.documentElement.setAttribute("data-theme", next)
   }
 
   function toggleSaved(slug) {
@@ -209,6 +225,8 @@ export function Providers({ children }) {
     () => ({
       lang,
       setLang,
+      theme,
+      setTheme,
       ready,
       library,
       owned,
@@ -220,6 +238,7 @@ export function Providers({ children }) {
       stop,
       categories,
       books,
+      banners,
       catalogError,
       ensureBook,
       user,
@@ -228,7 +247,7 @@ export function Providers({ children }) {
       authReady,
       isAdmin: isAdminUser(user),
     }),
-    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError, user, profile, authReady]
+    [lang, theme, ready, library, owned, player, voiceNote, categories, books, banners, catalogError, user, profile, authReady]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

@@ -26,7 +26,9 @@ Book titles and summaries come from the `categories` and `books` tables in Supab
 
 ## Language and library
 
-The language switch is in the header and on the profile page. Saved books and orders stay in this browser.
+The language switch is in the header and on the profile page. Light and dark appearance is on the profile page. Saved books, theme, and orders stay in this browser.
+
+Home can show banners from the `banners` table. Admins add and change them at `/admin/banners`.
 
 The listen button uses the device voice for English or Burmese. Buying a book shows a QR code and the price in MMK. The code contains the book title and amount. Replace the text in `lib/payment.js` if you want the QR to open a specific payment link.
 
@@ -36,7 +38,7 @@ The site reads published rows from `public.categories` and `public.books`. Admin
 
 Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column.
 
-Admin staff use `/admin/login`. The dashboard at `/admin` can edit books and categories. Access is stored in Auth `app_metadata.role`, not in profile fields the user can change.
+Admin staff use `/admin/login`. The dashboard at `/admin` can edit books, categories, and home banners. Access is stored in Auth `app_metadata.role`, not in profile fields the user can change.
 
 ```bash
 npm run check:db

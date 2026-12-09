@@ -42,6 +42,9 @@ export function AdminShell({ children, requireAdmin = true }) {
           <Link href="/admin/categories" className={pathname.startsWith("/admin/categories") ? "on" : ""}>
             {t(lang, "adminCategories")}
           </Link>
+          <Link href="/admin/banners" className={pathname.startsWith("/admin/banners") ? "on" : ""}>
+            {t(lang, "adminBanners")}
+          </Link>
           <Link href="/">{t(lang, "backHome")}</Link>
           {user ? (
             <button type="button" className="choice" onClick={() => signOutUser().then(() => router.replace("/admin/login"))}>

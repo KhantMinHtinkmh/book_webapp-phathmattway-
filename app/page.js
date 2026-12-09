@@ -4,6 +4,7 @@ import Link from "next/link"
 import { booksIn, shortText } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
+import { HomeBanner } from "@/components/HomeBanner"
 import { Rail } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
 
@@ -30,6 +31,7 @@ export default function HomePage() {
 
   return (
     <div className="page">
+      <HomeBanner />
       <p className="eyebrow">{t(lang, "featured")}</p>
       <Link href={`/book/${featured.slug}`} className="feature">
         <Cover book={featured} lang={lang} size="lg" />

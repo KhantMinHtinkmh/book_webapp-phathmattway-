@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
 export default function ProfilePage() {
-  const { lang, setLang, library, owned, user, profile, setProfile } = useApp()
+  const { lang, setLang, theme, setTheme, library, owned, user, profile, setProfile } = useApp()
   const fileRef = useRef(null)
   const [name, setName] = useState("")
   const [notice, setNotice] = useState("")
@@ -109,6 +109,17 @@ export default function ProfilePage() {
         </form>
       ) : null}
 
+      <section className="panel">
+        <h2>{t(lang, "appearance")}</h2>
+        <div className="choice-row">
+          <button type="button" className={theme === "light" ? "choice on" : "choice"} onClick={() => setTheme("light")}>
+            {t(lang, "lightMode")}
+          </button>
+          <button type="button" className={theme === "dark" ? "choice on" : "choice"} onClick={() => setTheme("dark")}>
+            {t(lang, "darkMode")}
+          </button>
+        </div>
+      </section>
       <section className="panel">
         <h2>{t(lang, "language")}</h2>
         <div className="choice-row">
