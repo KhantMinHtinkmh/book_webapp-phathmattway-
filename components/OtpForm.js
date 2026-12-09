@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { sendLoginOtp, sendSignupOtp, verifyEmailOtp } from "@/lib/auth"
+import { sendSignupOtp, verifyEmailOtp } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 
 const LENGTH = 6
@@ -60,7 +60,7 @@ export function OtpForm({ lang, mode, email, displayName = "", next, sentAt, onV
     setBusy(true)
     setError("")
     try {
-      await verifyEmailOtp(email, token, mode)
+      await verifyEmailOtp(email, token)
       onVerified()
     } catch (nextError) {
       setError(nextError.message || t(lang, "otpError"))
@@ -81,8 +81,7 @@ export function OtpForm({ lang, mode, email, displayName = "", next, sentAt, onV
     setBusy(true)
     setError("")
     try {
-      if (mode === "signup") await sendSignupOtp({ email, displayName, next, resend: true })
-      else await sendLoginOtp(email, { next, resend: true })
+      await sendSignupOtp({ email, displayName, next, resend: true })
       setOrigin(Date.now())
     } catch (nextError) {
       setError(nextError.message || t(lang, "otpError"))

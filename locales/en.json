@@ -80,7 +80,7 @@
   "otpError": "That code did not work. Try again.",
   "otpTitle": "Enter the code",
   "otpCheckInbox": "Check your email",
-  "otpLoginHint": "Enter your email and password. We then send a 6-digit code to your email.",
+  "loginHint": "Enter your email and password.",
   "otpSignupHint": "Choose a password, then confirm with a 6-digit code sent to your email.",
   "confirmPassword": "Confirm password",
   "passwordMismatch": "Those passwords do not match.",

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
-import { readOtpPending, safeNextPath, sendLoginOtp } from "@/lib/auth"
+import { safeNextPath, signInUser } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -26,7 +26,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (user && !readOtpPending()) router.replace(next)
+    if (user) router.replace(next)
   }, [user, router, next])
 
   async function submit(event) {
@@ -34,8 +34,8 @@ function LoginForm() {
     setBusy(true)
     setError("")
     try {
-      await sendLoginOtp(email, { password, next })
-      router.push(`/verify?mode=login&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`)
+      await signInUser({ email, password })
+      router.replace(next)
     } catch (nextError) {
       setError(nextError.message || t(lang, "authError"))
     } finally {
@@ -47,7 +47,7 @@ function LoginForm() {
     <div className="page auth-page">
       <div className="auth-card">
         <h1>{t(lang, "logIn")}</h1>
-        <p className="muted">{t(lang, "otpLoginHint")}</p>
+        <p className="muted">{t(lang, "loginHint")}</p>
         <form className="auth-form" onSubmit={submit}>
           <label>
             {t(lang, "email")}
@@ -59,7 +59,7 @@ function LoginForm() {
           </label>
           {error ? <p className="voice-note">{error}</p> : null}
           <button type="submit" className="listen" disabled={busy}>
-            {busy ? t(lang, "pleaseWait") : t(lang, "sendOtp")}
+            {busy ? t(lang, "pleaseWait") : t(lang, "logIn")}
           </button>
         </form>
         <p className="muted">
