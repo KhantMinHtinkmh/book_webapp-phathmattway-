@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { safeNextPath, signInUser } from "@/lib/auth"
 import { t } from "@/lib/i18n"
+import { AuthLegal } from "@/components/AuthLegal"
 import { useApp } from "@/components/Providers"
 
 export default function LoginPage() {
@@ -65,6 +66,7 @@ function LoginForm() {
         <p className="muted">
           {t(lang, "needAccount")} <Link href={`/signup?next=${encodeURIComponent(next)}`}>{t(lang, "signUp")}</Link>
         </p>
+        <AuthLegal lang={lang} />
       </div>
     </div>
   )

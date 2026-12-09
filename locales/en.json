@@ -143,5 +143,12 @@
   "adminBannerImage": "Banner image",
   "adminBannerSubtitle": "Caption",
   "adminBannerLink": "Link",
-  "adminBannerNeedImage": "Choose an image for the banner."
+  "adminBannerNeedImage": "Choose an image for the banner.",
+  "privacyPolicy": "Privacy Policy",
+  "termsOfService": "Terms of Service",
+  "legalUpdated": "Last updated",
+  "alsoSee": "Also see",
+  "authLegalLead": "By continuing, you agree to the",
+  "authLegalAnd": " and ",
+  "authLegalEnd": "."
 }

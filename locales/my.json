@@ -143,5 +143,12 @@
   "adminBannerImage": "နဖူးစည်း ပုံ",
   "adminBannerSubtitle": "စာတမ်း",
   "adminBannerLink": "လင့်ခ်",
-  "adminBannerNeedImage": "နဖူးစည်းအတွက် ပုံရွေးပါ။"
+  "adminBannerNeedImage": "နဖူးစည်းအတွက် ပုံရွေးပါ။",
+  "privacyPolicy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
+  "termsOfService": "ဝန်ဆောင်မှု စည်းကမ်း",
+  "legalUpdated": "နောက်ဆုံး ပြင်ဆင်သည့်နေ့",
+  "alsoSee": "နောက်ထပ် ကြည့်ရန်",
+  "authLegalLead": "ဆက်လုပ်ခြင်းဖြင့်",
+  "authLegalAnd": " နှင့် ",
+  "authLegalEnd": " ကို သဘောတူပါသည်။"
 }

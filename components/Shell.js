@@ -22,7 +22,9 @@ export function Shell({ children }) {
     pathname === "/categories" ||
     pathname === "/profile" ||
     pathname === "/login" ||
-    pathname === "/signup"
+    pathname === "/signup" ||
+    pathname === "/privacy" ||
+    pathname === "/terms"
   const playing = player && player.status !== "idle" ? books.find((book) => book.slug === player.slug) : null
 
   if (pathname.startsWith("/admin")) {
