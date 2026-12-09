@@ -74,18 +74,17 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <AdminShell>
-      <h1>{t(lang, "adminCategories")}</h1>
-      <form className="auth-form" onSubmit={add}>
+    <AdminShell title={t(lang, "adminCategories")} meta={`${rows.length} ${t(lang, "adminCategories")}`}>
+      <form className="admin-form" onSubmit={add}>
         <label>
           {t(lang, "adminTitle")}
           <input value={name} onChange={(event) => setName(event.target.value)} required />
         </label>
-        <button type="submit" className="choice on" disabled={busy}>
+        <button type="submit" className="admin-primary" disabled={busy}>
           {t(lang, "adminNewCategory")}
         </button>
       </form>
-      {error ? <p className="voice-note">{error}</p> : null}
+      {error ? <p className="admin-alert">{error}</p> : null}
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
@@ -127,10 +126,10 @@ export default function AdminCategoriesPage() {
                   />
                 </td>
                 <td>
-                  <button type="button" className="choice on" onClick={() => saveRow(row)} disabled={busy}>
+                  <button type="button" className="admin-primary" onClick={() => saveRow(row)} disabled={busy}>
                     {t(lang, "saveProfile")}
                   </button>
-                  <button type="button" className="choice" onClick={() => remove(row.id)} disabled={busy}>
+                  <button type="button" className="admin-ghost" onClick={() => remove(row.id)} disabled={busy}>
                     {t(lang, "adminDelete")}
                   </button>
                 </td>

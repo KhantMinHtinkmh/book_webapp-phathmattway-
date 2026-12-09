@@ -110,9 +110,8 @@ export default function AdminBannersPage() {
   }
 
   return (
-    <AdminShell>
-      <h1>{t(lang, "adminBanners")}</h1>
-      <form className="auth-form" onSubmit={add}>
+    <AdminShell title={t(lang, "adminBanners")} meta={`${rows.length} ${t(lang, "adminBanners")}`}>
+      <form className="admin-form" onSubmit={add}>
         <label>
           {t(lang, "adminBannerImage")}
           <input type="file" accept="image/*" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
@@ -129,16 +128,16 @@ export default function AdminBannersPage() {
           {t(lang, "adminBannerLink")}
           <input value={href} onChange={(event) => setHref(event.target.value)} placeholder="/book/..." />
         </label>
-        <button type="submit" className="choice on" disabled={busy}>
+        <button type="submit" className="admin-primary" disabled={busy}>
           {t(lang, "adminNewBanner")}
         </button>
       </form>
-      {error ? <p className="voice-note">{error}</p> : null}
+      {error ? <p className="admin-alert">{error}</p> : null}
       <div className="admin-banner-list">
         {rows.map((row) => (
           <article key={row.id} className="panel admin-banner-card">
             <img src={row.image_url} alt="" />
-            <div className="auth-form">
+            <div className="admin-form">
               <label>
                 {t(lang, "adminTitle")}
                 <input
@@ -197,10 +196,10 @@ export default function AdminBannersPage() {
                 <input type="file" accept="image/*" onChange={(event) => changeImage(row, event.target.files?.[0])} />
               </label>
               <div className="choice-row">
-                <button type="button" className="choice on" onClick={() => saveRow(row)} disabled={busy}>
+                <button type="button" className="admin-primary" onClick={() => saveRow(row)} disabled={busy}>
                   {t(lang, "saveProfile")}
                 </button>
-                <button type="button" className="choice" onClick={() => remove(row.id)} disabled={busy}>
+                <button type="button" className="admin-ghost" onClick={() => remove(row.id)} disabled={busy}>
                   {t(lang, "adminDelete")}
                 </button>
               </div>

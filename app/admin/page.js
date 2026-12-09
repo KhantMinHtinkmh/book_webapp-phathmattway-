@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
 import { loadAdminStats } from "@/lib/admin"
@@ -19,28 +20,26 @@ export default function AdminHomePage() {
   }, [authReady, isAdmin, lang])
 
   return (
-    <AdminShell>
-      <h1>{t(lang, "admin")}</h1>
-      {error ? <p className="voice-note">{error}</p> : null}
-      <section className="stats">
-        <div>
+    <AdminShell title={t(lang, "adminHome")} meta={t(lang, "adminHint")}>
+      {error ? <p className="admin-alert">{error}</p> : null}
+      <div className="admin-stats">
+        <Link href="/admin/books" className="admin-stat">
           <strong>{stats?.books ?? "—"}</strong>
           <span>{t(lang, "adminBooks")}</span>
-        </div>
-        <div>
+        </Link>
+        <Link href="/admin/books" className="admin-stat">
           <strong>{stats?.published ?? "—"}</strong>
           <span>{t(lang, "adminPublished")}</span>
-        </div>
-        <div>
+        </Link>
+        <Link href="/admin/categories" className="admin-stat">
           <strong>{stats?.categories ?? "—"}</strong>
           <span>{t(lang, "adminCategories")}</span>
-        </div>
-        <div>
+        </Link>
+        <div className="admin-stat">
           <strong>{stats?.accounts ?? "—"}</strong>
           <span>{t(lang, "adminAccounts")}</span>
         </div>
-      </section>
-      <p className="about">{t(lang, "adminHint")}</p>
+      </div>
     </AdminShell>
   )
 }

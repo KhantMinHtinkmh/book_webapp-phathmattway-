@@ -34,12 +34,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="admin-root">
-      <p className="brand">Phat Hmat Tway</p>
-      <p className="muted">{t(lang, "admin")}</p>
-      <div className="page auth-page">
+    <div className="admin-desk">
+      <div className="admin-login-card">
+        <p className="admin-logo-plain">Phat Hmat Tway</p>
         <h1>{t(lang, "adminLogIn")}</h1>
-        <form className="auth-form" onSubmit={submit}>
+        <form className="admin-form" onSubmit={submit}>
           <label>
             {t(lang, "email")}
             <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
@@ -55,12 +54,12 @@ export default function AdminLoginPage() {
               minLength={6}
             />
           </label>
-          {error ? <p className="voice-note">{error}</p> : null}
-          <button type="submit" className="listen" disabled={busy}>
+          {error ? <p className="admin-alert">{error}</p> : null}
+          <button type="submit" className="admin-primary" disabled={busy}>
             {busy ? t(lang, "pleaseWait") : t(lang, "adminLogIn")}
           </button>
         </form>
-        <p className="muted">
+        <p>
           <Link href="/">{t(lang, "backHome")}</Link>
         </p>
       </div>

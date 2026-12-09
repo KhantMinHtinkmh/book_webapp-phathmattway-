@@ -118,9 +118,8 @@ export default function AdminBookEditPage() {
   }
 
   return (
-    <AdminShell>
-      <h1>{isNew ? t(lang, "adminNewBook") : t(lang, "adminEdit")}</h1>
-      <form className="auth-form admin-form" onSubmit={save}>
+    <AdminShell title={isNew ? t(lang, "adminNewBook") : t(lang, "adminEdit")} meta={form.title || t(lang, "adminBooks")}>
+      <form className="admin-form" onSubmit={save}>
         <label>
           {t(lang, "adminTitle")}
           <input
@@ -179,12 +178,12 @@ export default function AdminBookEditPage() {
           <input type="checkbox" checked={form.featured} onChange={(event) => setField("featured", event.target.checked)} />
           {t(lang, "featured")}
         </label>
-        {error ? <p className="voice-note">{error}</p> : null}
-        <button type="submit" className="listen" disabled={busy}>
+        {error ? <p className="admin-alert">{error}</p> : null}
+        <button type="submit" className="admin-primary" disabled={busy}>
           {busy ? t(lang, "pleaseWait") : t(lang, "saveProfile")}
         </button>
         {!isNew ? (
-          <button type="button" className="choice" onClick={remove} disabled={busy}>
+          <button type="button" className="admin-ghost" onClick={remove} disabled={busy}>
             {t(lang, "adminDelete")}
           </button>
         ) : null}
