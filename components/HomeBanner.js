@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { safeBannerHref } from "@/lib/admin"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
@@ -9,9 +9,18 @@ import { useApp } from "./Providers"
 export function HomeBanner() {
   const { lang, banners } = useApp()
   const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (!banners || banners.length < 2) return undefined
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % banners.length)
+    }, 15000)
+    return () => window.clearInterval(timer)
+  }, [banners, index])
+
   if (!banners?.length) return null
 
-  const banner = banners[index] || banners[0]
+  const banner = banners[index % banners.length]
   const href = safeBannerHref(banner.href)
   const inner = (
     <>
@@ -46,7 +55,7 @@ export function HomeBanner() {
             <button
               key={item.id}
               type="button"
-              className={i === index ? "on" : ""}
+              className={i === index % banners.length ? "on" : ""}
               aria-label={`${t(lang, "banner")} ${i + 1}`}
               onClick={() => setIndex(i)}
             />
