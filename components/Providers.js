@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
-import { getProfile } from "@/lib/auth"
+import { getProfile, isAdminUser } from "@/lib/auth"
 import { supabase } from "@/src/lib/supabase"
 
 const AppContext = createContext(null)
@@ -226,6 +226,7 @@ export function Providers({ children }) {
       profile,
       setProfile,
       authReady,
+      isAdmin: isAdminUser(user),
     }),
     [lang, ready, library, owned, player, voiceNote, categories, books, catalogError, user, profile, authReady]
   )

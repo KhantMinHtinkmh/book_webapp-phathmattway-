@@ -1,0 +1,193 @@
+"use client"
+
+import { useParams, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { AdminShell } from "@/components/AdminShell"
+import {
+  createAdminBook,
+  deleteAdminBook,
+  loadAdminBook,
+  loadAdminCategories,
+  slugFromTitle,
+  updateAdminBook,
+} from "@/lib/admin"
+import { t } from "@/lib/i18n"
+import { useApp } from "@/components/Providers"
+
+const empty = {
+  slug: "",
+  title: "",
+  subtitle: "",
+  author: "",
+  category_id: "",
+  description: "",
+  summary: "",
+  read_time: 15,
+  price_mmk: 25000,
+  featured: false,
+  published: true,
+}
+
+export default function AdminBookEditPage() {
+  const { id } = useParams()
+  const router = useRouter()
+  const isNew = id === "new"
+  const { lang, isAdmin, authReady } = useApp()
+  const [form, setForm] = useState(empty)
+  const [categories, setCategories] = useState([])
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!authReady || !isAdmin) return
+    loadAdminCategories().then(setCategories).catch(() => setCategories([]))
+    if (isNew) return
+    loadAdminBook(id)
+      .then((row) => {
+        if (!row) {
+          setError(t(lang, "notFound"))
+          return
+        }
+        setForm({
+          slug: row.slug || "",
+          title: row.title || "",
+          subtitle: row.subtitle || "",
+          author: row.author || "",
+          category_id: row.category_id || "",
+          description: row.description || "",
+          summary: row.summary || "",
+          read_time: row.read_time || 15,
+          price_mmk: row.price_mmk || 25000,
+          featured: Boolean(row.featured),
+          published: Boolean(row.published),
+        })
+      })
+      .catch((next) => setError(next.message || t(lang, "catalogError")))
+  }, [authReady, isAdmin, id, isNew, lang])
+
+  function setField(key, value) {
+    setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  function payload() {
+    return {
+      slug: form.slug || slugFromTitle(form.title),
+      title: form.title.trim(),
+      subtitle: form.subtitle.trim(),
+      author: form.author.trim(),
+      category_id: form.category_id ? Number(form.category_id) : null,
+      description: form.description,
+      summary: form.summary,
+      read_time: Number(form.read_time) || 15,
+      price_mmk: Number(form.price_mmk) || 25000,
+      featured: Boolean(form.featured),
+      published: Boolean(form.published),
+    }
+  }
+
+  async function save(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError("")
+    try {
+      if (isNew) {
+        const created = await createAdminBook(payload())
+        router.replace(`/admin/books/${created.id}`)
+        return
+      }
+      await updateAdminBook(id, payload())
+      router.replace("/admin/books")
+    } catch (next) {
+      setError(next.message || t(lang, "authError"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove() {
+    if (isNew) return
+    setBusy(true)
+    try {
+      await deleteAdminBook(id)
+      router.replace("/admin/books")
+    } catch (next) {
+      setError(next.message || t(lang, "authError"))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <AdminShell>
+      <h1>{isNew ? t(lang, "adminNewBook") : t(lang, "adminEdit")}</h1>
+      <form className="auth-form admin-form" onSubmit={save}>
+        <label>
+          {t(lang, "adminTitle")}
+          <input
+            value={form.title}
+            onChange={(event) => {
+              const title = event.target.value
+              setForm((current) => ({
+                ...current,
+                title,
+                slug: isNew && !current.slug ? slugFromTitle(title) : current.slug,
+              }))
+            }}
+            required
+          />
+        </label>
+        <label>
+          Slug
+          <input value={form.slug} onChange={(event) => setField("slug", event.target.value)} required />
+        </label>
+        <label>
+          {t(lang, "adminSubtitle")}
+          <input value={form.subtitle} onChange={(event) => setField("subtitle", event.target.value)} />
+        </label>
+        <label>
+          {t(lang, "adminAuthor")}
+          <input value={form.author} onChange={(event) => setField("author", event.target.value)} required />
+        </label>
+        <label>
+          {t(lang, "adminCategories")}
+          <select value={form.category_id} onChange={(event) => setField("category_id", event.target.value)} required>
+            <option value="">{t(lang, "adminCategories")}</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t(lang, "minutes")}
+          <input type="number" min="1" value={form.read_time} onChange={(event) => setField("read_time", event.target.value)} />
+        </label>
+        <label>
+          {t(lang, "price")}
+          <input type="number" min="0" value={form.price_mmk} onChange={(event) => setField("price_mmk", event.target.value)} />
+        </label>
+        <label>
+          {t(lang, "adminSummary")}
+          <textarea rows={12} value={form.summary} onChange={(event) => setField("summary", event.target.value)} />
+        </label>
+        <label className="choice-row">
+          <input type="checkbox" checked={form.published} onChange={(event) => setField("published", event.target.checked)} />
+          {t(lang, "adminPublished")}
+        </label>
+        <label className="choice-row">
+          <input type="checkbox" checked={form.featured} onChange={(event) => setField("featured", event.target.checked)} />
+          {t(lang, "featured")}
+        </label>
+        {error ? <p className="voice-note">{error}</p> : null}
+        <button type="submit" className="listen" disabled={busy}>
+          {busy ? t(lang, "pleaseWait") : t(lang, "saveProfile")}
+        </button>
+        {!isNew ? (
+          <button type="button" className="choice" onClick={remove} disabled={busy}>
+            {t(lang, "adminDelete")}
+          </button>
+        ) : null}
+      </form>
+    </AdminShell>
+  )
+}

@@ -25,6 +25,10 @@ export function Shell({ children }) {
     pathname === "/signup"
   const playing = player && player.status !== "idle" ? books.find((book) => book.slug === player.slug) : null
 
+  if (pathname.startsWith("/admin")) {
+    return children
+  }
+
   return (
     <div className="stage">
       <div className={`app${lang === "my" ? " lang-my" : ""}`}>
