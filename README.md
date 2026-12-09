@@ -38,7 +38,7 @@ The site reads published rows from `public.categories` and `public.books`. Admin
 
 Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column.
 
-Admin staff use `/admin/login`. The dashboard at `/admin` can edit books, categories, and home banners. Access is stored in Auth `app_metadata.role`, not in profile fields the user can change.
+Admin staff use `/admin/login`. The dashboard at `/admin` can edit books, categories, and home banners. The book summary editor can add headings and lists; the reader page shows the same structure. Access is stored in Auth `app_metadata.role`, not in profile fields the user can change.
 
 ```bash
 npm run check:db

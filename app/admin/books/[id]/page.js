@@ -12,6 +12,7 @@ import {
   updateAdminBook,
 } from "@/lib/admin"
 import { t } from "@/lib/i18n"
+import { SummaryEditor } from "@/components/SummaryEditor"
 import { useApp } from "@/components/Providers"
 
 const empty = {
@@ -168,7 +169,7 @@ export default function AdminBookEditPage() {
         </label>
         <label>
           {t(lang, "adminSummary")}
-          <textarea rows={12} value={form.summary} onChange={(event) => setField("summary", event.target.value)} />
+          <SummaryEditor lang={lang} value={form.summary} onChange={(next) => setField("summary", next)} />
         </label>
         <label className="choice-row">
           <input type="checkbox" checked={form.published} onChange={(event) => setField("published", event.target.checked)} />

@@ -338,6 +338,31 @@ button { cursor: pointer; }
 }
 .lang-my .summary { font-family: var(--font-my), var(--font-read), sans-serif; }
 .summary p { margin: 0 0 16px; }
+.summary h2, .summary h3 {
+  margin: 28px 0 10px;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.summary h2 { font-size: 26px; }
+.summary h3 { font-size: 20px; color: var(--accent); }
+.summary ul, .summary ol {
+  margin: 0 0 16px;
+  padding-left: 1.3em;
+}
+.summary li { margin: 0 0 8px; }
+.summary-editor { display: grid; gap: 8px; }
+.summary-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.summary-toolbar button {
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
 .voice-note { color: var(--accent-soft); font-size: 13px; }
 
 .panel, .success, .stats {
@@ -532,7 +557,7 @@ button { cursor: pointer; }
   color: inherit;
   font: inherit;
 }
-.admin-form textarea { min-height: 220px; resize: vertical; }
+.admin-form textarea, .summary-editor textarea { min-height: 280px; resize: vertical; }
 .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .home-banner {

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
+import { SummaryBody } from "@/components/SummaryBody"
 import { useApp } from "@/components/Providers"
 
 export default function BookPage() {
@@ -74,7 +75,7 @@ export default function BookPage() {
 
   function download() {
     if (!canRead) return
-    const body = [`${text.title}`, `${text.author}`, "", ...text.summary].join("\n\n")
+    const body = [`${text.title}`, `${text.author}`, "", text.summaryPlain || ""].join("\n\n")
     const blob = new Blob([body], { type: "text/plain;charset=utf-8" })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement("a")
@@ -135,11 +136,7 @@ export default function BookPage() {
           </button>
           {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
           {notice ? <p className="voice-note">{notice}</p> : null}
-          <div className="summary">
-            {text.summary.map((paragraph, index) => (
-              <p key={`${book.slug}-${index}`}>{paragraph}</p>
-            ))}
-          </div>
+          <SummaryBody blocks={text.summary} />
         </>
       ) : (
         <section className="summary-gate">

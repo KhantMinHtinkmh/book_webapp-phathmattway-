@@ -160,7 +160,7 @@ export function Providers({ children }) {
       return
     }
     window.speechSynthesis.cancel()
-    const text = book[speechLang].summary.join(" ")
+    const text = book[speechLang].summaryPlain || ""
     const utterance = new SpeechSynthesisUtterance(text)
     const voices = window.speechSynthesis.getVoices()
     const wanted = speechLang === "my" ? "my" : "en"
