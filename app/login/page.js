@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
-import { safeNextPath, sendLoginOtp } from "@/lib/auth"
+import { readOtpPending, safeNextPath, sendLoginOtp } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -21,11 +21,12 @@ function LoginForm() {
   const next = safeNextPath(searchParams.get("next"))
   const { lang, user } = useApp()
   const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (user) router.replace(next)
+    if (user && !readOtpPending()) router.replace(next)
   }, [user, router, next])
 
   async function submit(event) {
@@ -33,7 +34,7 @@ function LoginForm() {
     setBusy(true)
     setError("")
     try {
-      await sendLoginOtp(email, { next })
+      await sendLoginOtp(email, { password, next })
       router.push(`/verify?mode=login&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`)
     } catch (nextError) {
       setError(nextError.message || t(lang, "authError"))
@@ -51,6 +52,10 @@ function LoginForm() {
           <label>
             {t(lang, "email")}
             <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
+          <label>
+            {t(lang, "password")}
+            <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} />
           </label>
           {error ? <p className="voice-note">{error}</p> : null}
           <button type="submit" className="listen" disabled={busy}>

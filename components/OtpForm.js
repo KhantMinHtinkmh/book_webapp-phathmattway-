@@ -60,7 +60,7 @@ export function OtpForm({ lang, mode, email, displayName = "", next, sentAt, onV
     setBusy(true)
     setError("")
     try {
-      await verifyEmailOtp(email, token)
+      await verifyEmailOtp(email, token, mode)
       onVerified()
     } catch (nextError) {
       setError(nextError.message || t(lang, "otpError"))
@@ -81,8 +81,8 @@ export function OtpForm({ lang, mode, email, displayName = "", next, sentAt, onV
     setBusy(true)
     setError("")
     try {
-      if (mode === "signup") await sendSignupOtp({ email, displayName, next })
-      else await sendLoginOtp(email, { next })
+      if (mode === "signup") await sendSignupOtp({ email, displayName, next, resend: true })
+      else await sendLoginOtp(email, { next, resend: true })
       setOrigin(Date.now())
     } catch (nextError) {
       setError(nextError.message || t(lang, "otpError"))

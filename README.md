@@ -36,7 +36,7 @@ The listen button uses the device voice for English or Burmese. Buying a book sh
 
 The site reads published rows from `public.categories` and `public.books`. Admin logins from the old local database were not uploaded.
 
-Accounts use Supabase Auth. `/signup` and `/login` send a one-time code to the person's email (including Gmail). They enter that code to finish. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column. Admin login still uses email and password.
+Accounts use Supabase Auth. `/signup` sets a password, `/login` checks email and password, then both send a one-time code to email (including Gmail). They enter that code on `/verify` to finish. Paste the same Magic Link HTML into the Confirm signup template so signup codes include `{{ .Token }}`. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column. Admin login still uses email and password.
 
 Login goes to `/login`, signup to `/signup`, then `/verify` for the 6-digit code. A link in the email opens `/auth/callback`. Add that callback URL under [Auth URL configuration](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/url-configuration), for example `https://phathmattway.com/auth/callback` and `http://localhost:3000/auth/callback`.
 

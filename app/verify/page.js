@@ -37,7 +37,7 @@ function VerifyForm() {
   }, [searchParams])
 
   useEffect(() => {
-    if (user && pending?.next) router.replace(pending.next)
+    if (user && pending?.email && !readOtpPending()) router.replace(pending.next)
   }, [user, router, pending])
 
   if (!pending) return null
