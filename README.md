@@ -1,28 +1,24 @@
-# book_webapp-phathmattway-
+# Phathmattway
 
-This app talks to the **Khant Min Htin** Supabase project (`ywomchlwjmsubpaumaoc`, region `ap-northeast-1`).
+A bilingual book-summary webapp. Readers can browse summaries in English and Burmese, listen to a summary in the browser, save books, and order the full ebook.
 
-## Connect
+The live shelf is sample writing from Phathmattway Press so the app can be used before a catalog is loaded.
 
-1. Copy the example env file:
+## Run
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+npm install
+npm run dev
+```
 
-2. In the [Supabase dashboard](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/settings/api-keys), copy the **publishable** key into `SUPABASE_PUBLISHABLE_KEY`. Leave secret keys out of this repo.
+Open [http://localhost:3000](http://localhost:3000).
 
-3. Install dependencies and check the connection:
+## Language and library
 
-   ```bash
-   npm install
-   npm run check:db
-   ```
+The language switch is in the header and on the profile page. Saved books and orders stay in this browser.
 
-`src/lib/supabase.js` creates the client from those environment variables. The Data API is reachable. The `public` schema does not have a `books` table yet, so the check reports that table as not created.
+The listen button uses the device voice for English or Burmese. The order button records the full book on this device. Card payment is not connected yet.
 
-## Security
+## Supabase
 
-- Commit `.env.example` only. `.env` is gitignored.
-- The publishable key is safe for client-side reads that Row Level Security allows.
-- Do not add the secret key, the service role key, or the database password to the app or to git.
+The project can still reach the Khant Min Htin database. Copy `.env.example` to `.env`, add the publishable key, and run `npm run check:db`.

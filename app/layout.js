@@ -1,0 +1,35 @@
+import { Literata, Manrope, Noto_Sans_Myanmar } from "next/font/google"
+import { Providers } from "@/components/Providers"
+import { Shell } from "@/components/Shell"
+import "./globals.css"
+
+const ui = Manrope({ subsets: ["latin"], variable: "--font-ui" })
+const read = Literata({ subsets: ["latin"], variable: "--font-read" })
+const myanmar = Noto_Sans_Myanmar({
+  subsets: ["myanmar"],
+  weight: ["400", "600", "700"],
+  variable: "--font-my",
+})
+
+export const metadata = {
+  title: "Phathmattway",
+  description: "Read and listen to book summaries in English and Burmese, then buy the full book.",
+}
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#12122a",
+}
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={`${ui.variable} ${read.variable} ${myanmar.variable}`}>
+      <body>
+        <Providers>
+          <Shell>{children}</Shell>
+        </Providers>
+      </body>
+    </html>
+  )
+}
