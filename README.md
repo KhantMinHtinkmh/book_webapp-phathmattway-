@@ -13,6 +13,15 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Change the wording
+
+Button labels, menus, and other interface text live in two files. Keep the same keys in both files and change only the text.
+
+- `locales/en.json` for English
+- `locales/my.json` for Burmese
+
+Book titles, authors, and summaries are the catalog, not the interface. Edit those under `en` and `my` in `lib/books.js`.
+
 ## Language and library
 
 The language switch is in the header and on the profile page. Saved books and orders stay in this browser.
