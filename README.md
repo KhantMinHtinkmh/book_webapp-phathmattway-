@@ -40,12 +40,7 @@ Accounts use Supabase Auth. `/signup` and `/login` send a one-time code to the p
 
 Login goes to `/login`, signup to `/signup`, then `/verify` for the 6-digit code. A link in the email opens `/auth/callback`. Add that callback URL under [Auth URL configuration](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/url-configuration), for example `https://phathmattway.com/auth/callback` and `http://localhost:3000/auth/callback`.
 
-The Magic Link email template must include the six-digit code. In [Email Templates](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/templates) set Magic Link to:
-
-```html
-<h2>Your Phat Hmat Tway code</h2>
-<p>Enter this code to log in or sign up: <strong>{{ .Token }}</strong></p>
-```
+The Magic Link email template must include the six-digit code. In [Email Templates](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/templates) paste the HTML from `supabase/templates/magic-link.html`. Keep `{{ .Token }}` exactly. Suggested subject: `Your Phat Hmat Tway code`.
 
 To send those emails from Gmail instead of the default mailer, add Gmail SMTP under [Auth settings](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/providers) (smtp.gmail.com, port 587, a Gmail app password). Do not put that password in the git repo.
 
