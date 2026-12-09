@@ -624,6 +624,95 @@ button { cursor: pointer; }
   align-items: center;
 }
 
+.pay-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.pay-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(8, 8, 18, 0.62);
+}
+.pay-card {
+  position: relative;
+  width: min(360px, 100%);
+  background: #f4efe6;
+  color: #3a2a1c;
+  border-radius: 28px;
+  padding: 22px 20px 16px;
+  text-align: center;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
+  z-index: 1;
+}
+.pay-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  color: #6b5b4c;
+  width: 32px;
+  height: 32px;
+}
+.pay-card h2 {
+  margin: 4px 0 4px;
+  font-size: 20px;
+  color: #3a2a1c;
+}
+.pay-sub {
+  margin: 0 0 16px;
+  color: #6b5b4c;
+  font-family: var(--font-my), var(--font-ui), sans-serif;
+}
+.pay-qr {
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 12px;
+  background: #fff;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pay-qr img { width: 190px; height: 190px; }
+.pay-scan { margin: 0; color: #8a7564; font-size: 13px; }
+.pay-amount {
+  margin: 6px 0 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #6b5344;
+}
+.pay-hint {
+  margin: 0 0 16px;
+  color: #6b5b4c;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pay-paid {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 16px;
+  font-weight: 700;
+  background: linear-gradient(180deg, var(--red), var(--red-deep));
+  color: #fff;
+}
+.pay-cancel {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  color: #8a7564;
+  padding: 8px;
+}
+
 .admin-desk {
   min-height: 100vh;
   min-height: 100dvh;

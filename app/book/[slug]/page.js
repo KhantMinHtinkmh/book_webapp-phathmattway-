@@ -5,15 +5,17 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
+import { PaymentModal } from "@/components/PaymentModal"
 import { SummaryBody } from "@/components/SummaryBody"
 import { useApp } from "@/components/Providers"
 
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, togglePlay, player, voiceNote, books, ready, ensureBook, user, authReady } = useApp()
+  const { lang, owned, ownBook, togglePlay, player, voiceNote, books, ready, ensureBook, user, authReady } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
+  const [payOpen, setPayOpen] = useState(false)
 
   useEffect(() => {
     if (!authReady) return
@@ -109,9 +111,22 @@ export default function BookPage() {
           </div>
         </section>
       )}
-      <Link href={`/book/${book.slug}/buy`} className="buy">
+      <button type="button" className="buy" onClick={() => setPayOpen(true)}>
         {owned.includes(book.slug) ? t(lang, "owned") : t(lang, "buy")}
-      </Link>
+      </button>
+      {payOpen ? (
+        <PaymentModal
+          lang={lang}
+          book={book}
+          onClose={() => setPayOpen(false)}
+          onPaid={async () => {
+            ownBook(book.slug)
+            const full = await ensureBook(book.slug, { withSummary: Boolean(user) })
+            if (full) setBook(full)
+            return full || book
+          }}
+        />
+      ) : null}
     </article>
   )
 }
