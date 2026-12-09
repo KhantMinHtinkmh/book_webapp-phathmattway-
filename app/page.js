@@ -49,7 +49,9 @@ export default function HomePage() {
           key={category.slug}
           title={category[lang]}
           href={`/category/${category.slug}`}
-          books={booksIn(books, category.slug)}
+          books={booksIn(books, category.slug)
+            .filter((book) => book.slug !== featured.slug)
+            .slice(0, 8)}
         />
       ))}
     </div>
