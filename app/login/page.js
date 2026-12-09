@@ -1,14 +1,24 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { signInUser } from "@/lib/auth"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
+import { safeNextPath, signInUser } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  )
+}
+
+function LoginForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const next = safeNextPath(searchParams.get("next"))
   const { lang, user } = useApp()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -16,8 +26,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (user) router.replace("/profile")
-  }, [user, router])
+    if (user) router.replace(next)
+  }, [user, router, next])
 
   async function submit(event) {
     event.preventDefault()
@@ -25,7 +35,7 @@ export default function LoginPage() {
     setError("")
     try {
       await signInUser({ email, password })
-      router.replace("/profile")
+      router.replace(next)
     } catch (next) {
       setError(next.message || t(lang, "authError"))
     } finally {
@@ -58,7 +68,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="muted">
-        {t(lang, "needAccount")} <Link href="/signup">{t(lang, "signUp")}</Link>
+        {t(lang, "needAccount")} <Link href={`/signup?next=${encodeURIComponent(next)}`}>{t(lang, "signUp")}</Link>
       </p>
     </div>
   )

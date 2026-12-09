@@ -32,6 +32,7 @@ export function Providers({ children }) {
   const [catalogError, setCatalogError] = useState("")
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [authReady, setAuthReady] = useState(false)
   const utteranceRef = useRef(null)
   const booksRef = useRef([])
   booksRef.current = books
@@ -57,6 +58,7 @@ export function Providers({ children }) {
       if (ignore) return
       const nextUser = data.session?.user || null
       setUser(nextUser)
+      setAuthReady(true)
       if (nextUser) {
         getProfile(nextUser.id)
           .then((row) => {
@@ -70,8 +72,19 @@ export function Providers({ children }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user || null
       setUser(nextUser)
+      setAuthReady(true)
       if (!nextUser) {
         setProfile(null)
+        window.speechSynthesis?.cancel()
+        utteranceRef.current = null
+        setPlayer(null)
+        setBooks((list) =>
+          list.map((book) => ({
+            ...book,
+            en: { ...book.en, summary: [] },
+            my: { ...book.my, summary: [] },
+          }))
+        )
         return
       }
       getProfile(nextUser.id)
@@ -162,6 +175,7 @@ export function Providers({ children }) {
   }
 
   function togglePlay(book, speechLang) {
+    if (!book?.[speechLang]?.summary?.length) return
     if (player?.slug === book.slug && player.status === "playing") {
       window.speechSynthesis?.pause()
       setPlayer({ ...player, status: "paused" })
@@ -175,10 +189,11 @@ export function Providers({ children }) {
     speak(book, speechLang)
   }
 
-  const ensureBook = useCallback(async (slug) => {
+  const ensureBook = useCallback(async (slug, { withSummary = false } = {}) => {
     const current = booksRef.current.find((book) => book.slug === slug)
-    if (current?.en?.summary?.length) return current
-    const full = await loadBook(slug)
+    if (withSummary && current?.en?.summary?.length) return current
+    if (!withSummary && current) return current
+    const full = await loadBook(slug, { withSummary })
     if (!full) return current || null
     setBooks((list) => {
       const index = list.findIndex((book) => book.slug === slug)
@@ -210,8 +225,9 @@ export function Providers({ children }) {
       user,
       profile,
       setProfile,
+      authReady,
     }),
-    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError, user, profile]
+    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError, user, profile, authReady]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

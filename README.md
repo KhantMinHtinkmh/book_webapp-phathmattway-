@@ -1,6 +1,6 @@
 # Phat Hmat Tway
 
-A bilingual book-summary webapp. Readers can browse summaries in English and Burmese, listen to a summary in the browser, save books, and order the full ebook.
+A bilingual book-summary webapp. Readers can browse the catalog in English and Burmese, then log in or sign up to read or listen to a summary, save books, and order the full ebook.
 
 The name stays Phat Hmat Tway in both languages. The catalog lives in the Khant Min Htin Supabase project.
 
@@ -34,7 +34,7 @@ The listen button uses the device voice for English or Burmese. Buying a book sh
 
 The site reads published rows from `public.categories` and `public.books`. Admin logins from the old local database were not uploaded.
 
-Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used.
+Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column.
 
 ```bash
 npm run check:db

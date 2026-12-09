@@ -10,21 +10,35 @@ import { useApp } from "@/components/Providers"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, library, owned, toggleSaved, togglePlay, player, voiceNote, books, ready, ensureBook } = useApp()
+  const {
+    lang,
+    library,
+    owned,
+    toggleSaved,
+    togglePlay,
+    player,
+    voiceNote,
+    books,
+    ready,
+    ensureBook,
+    user,
+    authReady,
+  } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
 
   useEffect(() => {
+    if (!authReady) return
     let current = true
-    ensureBook(slug).then((next) => {
+    ensureBook(slug, { withSummary: Boolean(user) }).then((next) => {
       if (current) setBook(next)
     })
     return () => {
       current = false
     }
-  }, [slug, ensureBook])
+  }, [slug, ensureBook, user, authReady])
 
-  if (!ready && !book) {
+  if ((!ready && !book) || !authReady) {
     return (
       <div className="page empty">
         <p className="muted">{t(lang, "loading")}</p>
@@ -45,6 +59,8 @@ export default function BookPage() {
   const saved = library.includes(book.slug)
   const playing = player?.slug === book.slug && player.status === "playing"
   const paused = player?.slug === book.slug && player.status === "paused"
+  const canRead = Boolean(user)
+  const next = encodeURIComponent(`/book/${book.slug}`)
 
   async function share() {
     const url = window.location.href
@@ -57,6 +73,7 @@ export default function BookPage() {
   }
 
   function download() {
+    if (!canRead) return
     const body = [`${text.title}`, `${text.author}`, "", ...text.summary].join("\n\n")
     const blob = new Blob([body], { type: "text/plain;charset=utf-8" })
     const url = URL.createObjectURL(blob)
@@ -103,22 +120,40 @@ export default function BookPage() {
           <span aria-hidden="true">{saved ? "♥" : "♡"}</span>
           {saved ? t(lang, "saved") : t(lang, "save")}
         </button>
-        <button type="button" onClick={download}>
-          <span aria-hidden="true">↓</span>
-          {t(lang, "download")}
-        </button>
+        {canRead ? (
+          <button type="button" onClick={download}>
+            <span aria-hidden="true">↓</span>
+            {t(lang, "download")}
+          </button>
+        ) : null}
       </div>
-      <button type="button" className="listen" onClick={() => togglePlay(book, lang)}>
-        <Headphones />
-        {playing ? t(lang, "pause") : paused ? t(lang, "resume") : t(lang, "listen")}
-      </button>
-      {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
-      {notice ? <p className="voice-note">{notice}</p> : null}
-      <div className="summary">
-        {text.summary.map((paragraph, index) => (
-          <p key={`${book.slug}-${index}`}>{paragraph}</p>
-        ))}
-      </div>
+      {canRead ? (
+        <>
+          <button type="button" className="listen" onClick={() => togglePlay(book, lang)}>
+            <Headphones />
+            {playing ? t(lang, "pause") : paused ? t(lang, "resume") : t(lang, "listen")}
+          </button>
+          {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
+          {notice ? <p className="voice-note">{notice}</p> : null}
+          <div className="summary">
+            {text.summary.map((paragraph, index) => (
+              <p key={`${book.slug}-${index}`}>{paragraph}</p>
+            ))}
+          </div>
+        </>
+      ) : (
+        <section className="summary-gate">
+          <p>{t(lang, "needAccountForSummary")}</p>
+          <div className="choice-row">
+            <Link href={`/login?next=${next}`} className="choice on">
+              {t(lang, "logIn")}
+            </Link>
+            <Link href={`/signup?next=${next}`} className="choice">
+              {t(lang, "signUp")}
+            </Link>
+          </div>
+        </section>
+      )}
       <Link href={`/book/${book.slug}/buy`} className="buy">
         {owned.includes(book.slug) ? t(lang, "owned") : t(lang, "buy")}
       </Link>

@@ -284,6 +284,14 @@ button { cursor: pointer; }
   background: transparent;
   border: 1px solid rgba(255,255,255,0.2);
 }
+.summary-gate {
+  margin: 8px 0 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg-raised);
+}
+.summary-gate p { margin: 0 0 16px; }
 .summary {
   margin-top: 26px;
   font-family: var(--font-read), var(--font-my), serif;
