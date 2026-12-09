@@ -29,6 +29,7 @@ export default function AdminBooksPage() {
     return books.filter((book) => {
       if (tab === "published" && !book.published) return false
       if (tab === "draft" && book.published) return false
+      if (tab === "weekly" && !book.featured) return false
       if (!needle) return true
       return `${book.title} ${book.author} ${book.slug}`.toLowerCase().includes(needle)
     })
@@ -62,6 +63,9 @@ export default function AdminBooksPage() {
           </button>
           <button type="button" className={tab === "draft" ? "on" : ""} onClick={() => setTab("draft")}>
             {t(lang, "adminDraft")}
+          </button>
+          <button type="button" className={tab === "weekly" ? "on" : ""} onClick={() => setTab("weekly")}>
+            {t(lang, "weeklyPicks")}
           </button>
         </div>
         <input

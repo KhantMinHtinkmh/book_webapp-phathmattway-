@@ -11,6 +11,7 @@ import { useApp } from "./Providers"
 const links = [
   { href: "/admin", key: "adminHome", match: (path) => path === "/admin", icon: DashIcon },
   { href: "/admin/books", key: "adminBooks", match: (path) => path.startsWith("/admin/books"), icon: BookIcon },
+  { href: "/admin/weekly", key: "weeklyPicks", match: (path) => path.startsWith("/admin/weekly"), icon: StarIcon },
   { href: "/admin/categories", key: "adminCategories", match: (path) => path.startsWith("/admin/categories"), icon: GridIcon },
   { href: "/admin/banners", key: "adminBanners", match: (path) => path.startsWith("/admin/banners"), icon: BannerIcon },
 ]
@@ -106,6 +107,13 @@ function BannerIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 6h16v12H4z" />
       <path d="M4 15l4-3 3 2 5-5 4 3" />
+    </svg>
+  )
+}
+function StarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.5 14.6 9l6 .7-4.5 4.1 1.3 5.9L12 16.8 6.6 19.7 7.9 13.8 3.4 9.7l6-.7z" />
     </svg>
   )
 }

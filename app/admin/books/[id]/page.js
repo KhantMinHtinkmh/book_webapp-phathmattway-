@@ -176,7 +176,7 @@ export default function AdminBookEditPage() {
         </label>
         <label className="choice-row">
           <input type="checkbox" checked={form.featured} onChange={(event) => setField("featured", event.target.checked)} />
-          {t(lang, "featured")}
+          {t(lang, "weeklyPicks")}
         </label>
         {error ? <p className="admin-alert">{error}</p> : null}
         <button type="submit" className="admin-primary" disabled={busy}>

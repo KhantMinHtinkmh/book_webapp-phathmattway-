@@ -942,6 +942,14 @@ button { cursor: pointer; }
 .admin-row .wait { color: #fb923c; }
 .admin-row .ok { color: #34d399; }
 .admin-row:hover .wait, .admin-row:hover .ok { color: inherit; }
+.admin-weekly-row {
+  grid-template-columns: 28px 1.6fr 1fr 0.8fr;
+  cursor: pointer;
+}
+.admin-weekly-row.is-on {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: #173056;
+}
 .admin-pager {
   display: flex;
   justify-content: space-between;

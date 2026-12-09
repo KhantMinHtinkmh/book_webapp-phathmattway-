@@ -35,10 +35,10 @@ export default function AdminHomePage() {
           <strong>{stats?.categories ?? "—"}</strong>
           <span>{t(lang, "adminCategories")}</span>
         </Link>
-        <div className="admin-stat">
-          <strong>{stats?.accounts ?? "—"}</strong>
-          <span>{t(lang, "adminAccounts")}</span>
-        </div>
+        <Link href="/admin/weekly" className="admin-stat">
+          <strong>{t(lang, "weeklyPicks")}</strong>
+          <span>{t(lang, "adminEdit")}</span>
+        </Link>
       </div>
     </AdminShell>
   )
