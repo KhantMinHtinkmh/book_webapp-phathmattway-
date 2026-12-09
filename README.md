@@ -38,6 +38,8 @@ The site reads published rows from `public.categories` and `public.books`. Admin
 
 Accounts use Supabase Auth. `/signup` and `/login` send a one-time code to the person's email (including Gmail). They enter that code to finish. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column. Admin login still uses email and password.
 
+Login goes to `/login`, signup to `/signup`, then `/verify` for the 6-digit code. A link in the email opens `/auth/callback`. Add that callback URL under [Auth URL configuration](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/url-configuration), for example `https://phathmattway.com/auth/callback` and `http://localhost:3000/auth/callback`.
+
 The Magic Link email template must include the six-digit code. In [Email Templates](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/templates) set Magic Link to:
 
 ```html

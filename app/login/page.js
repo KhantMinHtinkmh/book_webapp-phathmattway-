@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
-import { OtpForm } from "@/components/OtpForm"
 import { safeNextPath, sendLoginOtp } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
@@ -22,7 +21,6 @@ function LoginForm() {
   const next = safeNextPath(searchParams.get("next"))
   const { lang, user } = useApp()
   const [email, setEmail] = useState("")
-  const [step, setStep] = useState("email")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -35,8 +33,8 @@ function LoginForm() {
     setBusy(true)
     setError("")
     try {
-      await sendLoginOtp(email)
-      setStep("otp")
+      await sendLoginOtp(email, { next })
+      router.push(`/verify?mode=login&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`)
     } catch (nextError) {
       setError(nextError.message || t(lang, "authError"))
     } finally {
@@ -46,8 +44,9 @@ function LoginForm() {
 
   return (
     <div className="page auth-page">
-      <h1>{t(lang, "logIn")}</h1>
-      {step === "email" ? (
+      <div className="auth-card">
+        <h1>{t(lang, "logIn")}</h1>
+        <p className="muted">{t(lang, "otpLoginHint")}</p>
         <form className="auth-form" onSubmit={submit}>
           <label>
             {t(lang, "email")}
@@ -58,12 +57,10 @@ function LoginForm() {
             {busy ? t(lang, "pleaseWait") : t(lang, "sendOtp")}
           </button>
         </form>
-      ) : (
-        <OtpForm lang={lang} mode="login" email={email} onVerified={() => router.replace(next)} />
-      )}
-      <p className="muted">
-        {t(lang, "needAccount")} <Link href={`/signup?next=${encodeURIComponent(next)}`}>{t(lang, "signUp")}</Link>
-      </p>
+        <p className="muted">
+          {t(lang, "needAccount")} <Link href={`/signup?next=${encodeURIComponent(next)}`}>{t(lang, "signUp")}</Link>
+        </p>
+      </div>
     </div>
   )
 }
