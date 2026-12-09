@@ -344,6 +344,12 @@ button { cursor: pointer; }
 }
 .lang-my .summary { font-family: var(--font-my), var(--font-read), sans-serif; }
 .summary p { margin: 0 0 16px; }
+.summary-lock,
+.summary-lock .summary {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .summary h2, .summary h3 {
   margin: 28px 0 10px;
   letter-spacing: -0.03em;

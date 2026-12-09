@@ -11,20 +11,7 @@ import { useApp } from "@/components/Providers"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const {
-    lang,
-    library,
-    owned,
-    toggleSaved,
-    togglePlay,
-    player,
-    voiceNote,
-    books,
-    ready,
-    ensureBook,
-    user,
-    authReady,
-  } = useApp()
+  const { lang, owned, togglePlay, player, voiceNote, books, ready, ensureBook, user, authReady } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
 
@@ -57,7 +44,6 @@ export default function BookPage() {
   }
 
   const text = book[lang]
-  const saved = library.includes(book.slug)
   const playing = player?.slug === book.slug && player.status === "playing"
   const paused = player?.slug === book.slug && player.status === "paused"
   const canRead = Boolean(user)
@@ -73,16 +59,8 @@ export default function BookPage() {
     setNotice(t(lang, "copied"))
   }
 
-  function download() {
-    if (!canRead) return
-    const body = [`${text.title}`, `${text.author}`, "", text.summaryPlain || ""].join("\n\n")
-    const blob = new Blob([body], { type: "text/plain;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement("a")
-    anchor.href = url
-    anchor.download = `${book.slug}-${lang}.txt`
-    anchor.click()
-    URL.revokeObjectURL(url)
+  function blockCopy(event) {
+    event.preventDefault()
   }
 
   return (
@@ -100,34 +78,6 @@ export default function BookPage() {
       <p className="byline">
         {t(lang, "by")} {text.author}
       </p>
-      <dl className="meta">
-        <div>
-          <dt>{t(lang, "narrator")}</dt>
-          <dd>{text.narrator}</dd>
-        </div>
-        <div>
-          <dt>
-            {book.minutes} {t(lang, "minutes")}
-          </dt>
-          <dd>{text.collection}</dd>
-        </div>
-        <div>
-          <dt>{t(lang, "publisher")}</dt>
-          <dd>{text.publisher}</dd>
-        </div>
-      </dl>
-      <div className="ghost-row">
-        <button type="button" onClick={() => toggleSaved(book.slug)}>
-          <span aria-hidden="true">{saved ? "♥" : "♡"}</span>
-          {saved ? t(lang, "saved") : t(lang, "save")}
-        </button>
-        {canRead ? (
-          <button type="button" onClick={download}>
-            <span aria-hidden="true">↓</span>
-            {t(lang, "download")}
-          </button>
-        ) : null}
-      </div>
       {canRead ? (
         <>
           <button type="button" className="listen" onClick={() => togglePlay(book, lang)}>
@@ -136,7 +86,15 @@ export default function BookPage() {
           </button>
           {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
           {notice ? <p className="voice-note">{notice}</p> : null}
-          <SummaryBody blocks={text.summary} />
+          <div
+            className="summary-lock"
+            onCopy={blockCopy}
+            onCut={blockCopy}
+            onContextMenu={blockCopy}
+            onDragStart={blockCopy}
+          >
+            <SummaryBody blocks={text.summary} />
+          </div>
         </>
       ) : (
         <section className="summary-gate">
