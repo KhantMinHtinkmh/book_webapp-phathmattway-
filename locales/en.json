@@ -55,5 +55,19 @@
   "successHint": "Card payment is not connected yet. This confirms the book you want and keeps it in your library.",
   "openSummary": "Return to the summary",
   "books": "books",
-  "allCategories": "All categories"
+  "allCategories": "All categories",
+  "logIn": "Log in",
+  "signUp": "Sign up",
+  "logOut": "Log out",
+  "email": "Email",
+  "password": "Password",
+  "displayName": "Name",
+  "needAccount": "New here?",
+  "haveAccount": "Already have an account?",
+  "needLogin": "Log in to save your name and photo to your account.",
+  "changePhoto": "Change photo",
+  "saveProfile": "Save profile",
+  "profileSaved": "Profile saved.",
+  "pleaseWait": "Please wait…",
+  "authError": "That sign-in did not work. Try again."
 }

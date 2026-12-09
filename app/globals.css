@@ -387,6 +387,55 @@ button { cursor: pointer; }
   background: var(--red);
 }
 
+.auth-page { width: min(440px, 100%); }
+.auth-form {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.auth-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.auth-form input {
+  width: 100%;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  outline: none;
+}
+.auth-form input:focus { border-color: #ff8d96; }
+.auth-page a, .panel a { color: #ffb4bc; }
+.profile-card {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.profile-name {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2a2458;
+  flex-shrink: 0;
+}
+.avatar-fallback { font-weight: 700; }
+.file-hidden { display: none; }
+.tabbar .avatar { width: 22px; height: 22px; }
+.choice-row a.choice {
+  display: inline-flex;
+  align-items: center;
+}
+
 .empty { padding: 24px 0; }
 .with-player { padding-bottom: 72px; }
 

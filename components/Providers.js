@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
+import { getProfile } from "@/lib/auth"
+import { supabase } from "@/src/lib/supabase"
 
 const AppContext = createContext(null)
 
@@ -28,6 +30,8 @@ export function Providers({ children }) {
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
   const [catalogError, setCatalogError] = useState("")
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
   const utteranceRef = useRef(null)
   const booksRef = useRef([])
   booksRef.current = books
@@ -47,6 +51,37 @@ export function Providers({ children }) {
         setCatalogError("catalog")
       })
       .finally(() => setReady(true))
+
+    let ignore = false
+    supabase.auth.getSession().then(({ data }) => {
+      if (ignore) return
+      const nextUser = data.session?.user || null
+      setUser(nextUser)
+      if (nextUser) {
+        getProfile(nextUser.id)
+          .then((row) => {
+            if (!ignore) setProfile(row)
+          })
+          .catch(() => {
+            if (!ignore) setProfile(null)
+          })
+      }
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user || null
+      setUser(nextUser)
+      if (!nextUser) {
+        setProfile(null)
+        return
+      }
+      getProfile(nextUser.id)
+        .then(setProfile)
+        .catch(() => setProfile(null))
+    })
+    return () => {
+      ignore = true
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
   useEffect(() => {
@@ -172,8 +207,11 @@ export function Providers({ children }) {
       books,
       catalogError,
       ensureBook,
+      user,
+      profile,
+      setProfile,
     }),
-    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError]
+    [lang, ready, library, owned, player, voiceNote, categories, books, catalogError, user, profile]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

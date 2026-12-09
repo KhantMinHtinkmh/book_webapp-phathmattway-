@@ -34,6 +34,8 @@ The listen button uses the device voice for English or Burmese. Buying a book sh
 
 The site reads published rows from `public.categories` and `public.books`. Admin logins from the old local database were not uploaded.
 
+Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used.
+
 ```bash
 npm run check:db
 ```

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { Avatar } from "@/components/Avatar"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 
@@ -15,8 +16,13 @@ const links = [
 
 export function Shell({ children }) {
   const pathname = usePathname()
-  const { lang, setLang, player, stop, books } = useApp()
-  const showBrand = pathname === "/" || pathname === "/categories" || pathname === "/profile"
+  const { lang, setLang, player, stop, books, user, profile } = useApp()
+  const showBrand =
+    pathname === "/" ||
+    pathname === "/categories" ||
+    pathname === "/profile" ||
+    pathname === "/login" ||
+    pathname === "/signup"
   const playing = player && player.status !== "idle" ? books.find((book) => book.slug === player.slug) : null
 
   return (
@@ -66,7 +72,7 @@ export function Shell({ children }) {
             const Icon = link.icon
             return (
               <Link key={link.href} href={link.href} className={active ? "active" : ""}>
-                <Icon />
+                {link.href === "/profile" && user ? <Avatar profile={profile} user={user} size={22} /> : <Icon />}
                 <span>{t(lang, link.key)}</span>
               </Link>
             )
