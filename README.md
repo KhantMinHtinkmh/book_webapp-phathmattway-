@@ -36,7 +36,16 @@ The listen button uses the device voice for English or Burmese. Buying a book sh
 
 The site reads published rows from `public.categories` and `public.books`. Admin logins from the old local database were not uploaded.
 
-Accounts use Supabase Auth. `/signup` and `/login` create a profile row and an optional avatar. Email confirmation is not used. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column.
+Accounts use Supabase Auth. `/signup` and `/login` send a one-time code to the person's email (including Gmail). They enter that code to finish. Guests can browse titles. Reading or listening to a summary requires an account. Anonymous API access cannot select the `summary` column. Admin login still uses email and password.
+
+The Magic Link email template must include the six-digit code. In [Email Templates](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/templates) set Magic Link to:
+
+```html
+<h2>Your Phat Hmat Tway code</h2>
+<p>Enter this code to log in or sign up: <strong>{{ .Token }}</strong></p>
+```
+
+To send those emails from Gmail instead of the default mailer, add Gmail SMTP under [Auth settings](https://supabase.com/dashboard/project/ywomchlwjmsubpaumaoc/auth/providers) (smtp.gmail.com, port 587, a Gmail app password). Do not put that password in the git repo.
 
 Admin staff use `/admin/login`. The dashboard at `/admin` can edit books, categories, and home banners. The book summary editor can add headings and lists; the reader page shows the same structure. Access is stored in Auth `app_metadata.role`, not in profile fields the user can change.
 

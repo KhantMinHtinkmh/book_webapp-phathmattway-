@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
-import { safeNextPath, signInUser } from "@/lib/auth"
+import { OtpForm } from "@/components/OtpForm"
+import { safeNextPath, sendLoginOtp } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -21,7 +22,7 @@ function LoginForm() {
   const next = safeNextPath(searchParams.get("next"))
   const { lang, user } = useApp()
   const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [step, setStep] = useState("email")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -34,10 +35,10 @@ function LoginForm() {
     setBusy(true)
     setError("")
     try {
-      await signInUser({ email, password })
-      router.replace(next)
-    } catch (next) {
-      setError(next.message || t(lang, "authError"))
+      await sendLoginOtp(email)
+      setStep("otp")
+    } catch (nextError) {
+      setError(nextError.message || t(lang, "authError"))
     } finally {
       setBusy(false)
     }
@@ -46,27 +47,20 @@ function LoginForm() {
   return (
     <div className="page auth-page">
       <h1>{t(lang, "logIn")}</h1>
-      <form className="auth-form" onSubmit={submit}>
-        <label>
-          {t(lang, "email")}
-          <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        </label>
-        <label>
-          {t(lang, "password")}
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            minLength={6}
-          />
-        </label>
-        {error ? <p className="voice-note">{error}</p> : null}
-        <button type="submit" className="listen" disabled={busy}>
-          {busy ? t(lang, "pleaseWait") : t(lang, "logIn")}
-        </button>
-      </form>
+      {step === "email" ? (
+        <form className="auth-form" onSubmit={submit}>
+          <label>
+            {t(lang, "email")}
+            <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
+          {error ? <p className="voice-note">{error}</p> : null}
+          <button type="submit" className="listen" disabled={busy}>
+            {busy ? t(lang, "pleaseWait") : t(lang, "sendOtp")}
+          </button>
+        </form>
+      ) : (
+        <OtpForm lang={lang} mode="login" email={email} onVerified={() => router.replace(next)} />
+      )}
       <p className="muted">
         {t(lang, "needAccount")} <Link href={`/signup?next=${encodeURIComponent(next)}`}>{t(lang, "signUp")}</Link>
       </p>
