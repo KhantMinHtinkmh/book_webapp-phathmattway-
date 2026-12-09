@@ -12,7 +12,7 @@ const myanmar = Noto_Sans_Myanmar({
 })
 
 export const metadata = {
-  title: "Phathmattway",
+  title: "Phat Hmat Tway",
   description: "Read and listen to book summaries in English and Burmese, then buy the full book.",
 }
 

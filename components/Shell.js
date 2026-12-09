@@ -26,8 +26,7 @@ export function Shell({ children }) {
         {showBrand ? (
           <header className="topbar">
             <div>
-              <p className="brand">{t(lang, "brand")}</p>
-              <p className="brand-sub">{t(lang, "brandMy")}</p>
+              <p className="brand">Phat Hmat Tway</p>
             </div>
             <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
               <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>

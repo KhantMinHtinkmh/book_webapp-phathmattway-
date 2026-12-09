@@ -1,8 +1,8 @@
-# Phathmattway
+# Phat Hmat Tway
 
 A bilingual book-summary webapp. Readers can browse summaries in English and Burmese, listen to a summary in the browser, save books, and order the full ebook.
 
-The live shelf is sample writing from Phathmattway Press so the app can be used before a catalog is loaded.
+The live shelf is sample writing so the app can be used before a catalog is loaded. The name stays Phat Hmat Tway in both languages.
 
 ## Run
 
