@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { booksIn } from "@/lib/books"
+import { booksIn, shortText } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
 import { Rail } from "@/components/BookCard"
@@ -34,9 +34,9 @@ export default function HomePage() {
       <Link href={`/book/${featured.slug}`} className="feature">
         <Cover book={featured} lang={lang} size="lg" />
         <div>
-          <h1>{text.title}</h1>
+          <h1>{shortText(text.title, 6)}</h1>
           <p>
-            {t(lang, "by")} {text.author}
+            {t(lang, "by")} {shortText(text.author, 4)}
           </p>
           <span>
             {featured.minutes} {t(lang, "minutes")}
