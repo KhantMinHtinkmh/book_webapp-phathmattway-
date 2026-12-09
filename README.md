@@ -26,7 +26,7 @@ Book titles, authors, and summaries are the catalog, not the interface. Edit tho
 
 The language switch is in the header and on the profile page. Saved books and orders stay in this browser.
 
-The listen button uses the device voice for English or Burmese. The order button records the full book on this device. Card payment is not connected yet.
+The listen button uses the device voice for English or Burmese. Buying a book shows a QR code and the price in MMK. The code contains the book title and amount. Replace the text in `lib/payment.js` if you want the QR to open a specific payment link.
 
 ## Supabase
 

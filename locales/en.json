@@ -45,6 +45,8 @@
   "format": "Format",
   "ebook": "Ebook",
   "price": "Price",
+  "scanToPay": "Scan this QR to pay",
+  "scanHint": "Open your payment app and scan the code. The amount is in MMK.",
   "confirm": "Confirm order",
   "ownedAlready": "This book is already in your purchases.",
   "success": "Order saved on this device",
