@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { PaymentModal } from "@/components/PaymentModal"
 import { t } from "@/lib/i18n"
+import { notifyBookPurchase } from "@/lib/notify-purchase"
 import { useApp } from "@/components/Providers"
 
 export default function BuyPage() {
@@ -49,6 +50,7 @@ export default function BuyPage() {
         onClose={() => router.push(`/book/${book.slug}`)}
         onPaid={async () => {
           ownBook(book.slug)
+          await notifyBookPurchase(book.slug)
           return (await ensureBook(book.slug, { withSummary: Boolean(user) })) || book
         }}
       />

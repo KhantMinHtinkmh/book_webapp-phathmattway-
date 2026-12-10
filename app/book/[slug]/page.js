@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
 import { PaymentModal } from "@/components/PaymentModal"
 import { SummaryBody } from "@/components/SummaryBody"
+import { notifyBookPurchase } from "@/lib/notify-purchase"
 import { useApp } from "@/components/Providers"
 
 export default function BookPage() {
@@ -122,6 +123,7 @@ export default function BookPage() {
           onClose={() => setPayOpen(false)}
           onPaid={async () => {
             ownBook(book.slug)
+            await notifyBookPurchase(book.slug)
             const full = await ensureBook(book.slug, { withSummary: Boolean(user) })
             if (full) setBook(full)
             return full || book

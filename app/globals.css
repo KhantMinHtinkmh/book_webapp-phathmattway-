@@ -965,6 +965,22 @@ button { cursor: pointer; }
   border-color: rgba(96, 165, 250, 0.45);
   background: #173056;
 }
+.telegram-code-box {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 18px;
+  border-radius: 18px;
+  background: #101b33;
+  border: 1px solid rgba(90, 140, 255, 0.22);
+}
+.telegram-code {
+  margin: 0;
+  font-size: 42px;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: #f3f7ff;
+}
 .admin-pager {
   display: flex;
   justify-content: space-between;

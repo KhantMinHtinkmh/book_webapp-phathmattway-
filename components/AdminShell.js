@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/weekly", key: "weeklyPicks", match: (path) => path.startsWith("/admin/weekly"), icon: StarIcon },
   { href: "/admin/categories", key: "adminCategories", match: (path) => path.startsWith("/admin/categories"), icon: GridIcon },
   { href: "/admin/banners", key: "adminBanners", match: (path) => path.startsWith("/admin/banners"), icon: BannerIcon },
+  { href: "/admin/telegram", key: "adminTelegram", match: (path) => path.startsWith("/admin/telegram"), icon: ChatIcon },
 ]
 
 export function AdminShell({ children, requireAdmin = true, title, meta, action }) {
@@ -107,6 +108,13 @@ function BannerIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 6h16v12H4z" />
       <path d="M4 15l4-3 3 2 5-5 4 3" />
+    </svg>
+  )
+}
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 5h14v10H8l-3 3z" />
     </svg>
   )
 }

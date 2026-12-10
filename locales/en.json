@@ -150,5 +150,15 @@
   "alsoSee": "Also see",
   "authLegalLead": "By continuing, you agree to the",
   "authLegalAnd": " and ",
-  "authLegalEnd": "."
+  "authLegalEnd": ".",
+  "adminTelegram": "Telegram",
+  "adminTelegramHint": "Generate a 6-digit code, open the bot, and send the code. Connected admins get purchase alerts and a daily visitor report.",
+  "telegramGetCode": "Get 6-digit code",
+  "telegramCodeHelp": "The site will connect the Telegram webhook when you generate a code. Then send that code to the bot.",
+  "telegramExpires": "Code expires in",
+  "telegramOpenBot": "Open Telegram bot",
+  "telegramDailyHour": "Daily report time",
+  "telegramConnected": "Connected admins",
+  "telegramDisconnect": "Disconnect",
+  "telegramNone": "No Telegram admin is connected yet."
 }

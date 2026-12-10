@@ -150,5 +150,15 @@
   "alsoSee": "နောက်ထပ် ကြည့်ရန်",
   "authLegalLead": "ဆက်လုပ်ခြင်းဖြင့်",
   "authLegalAnd": " နှင့် ",
-  "authLegalEnd": " ကို သဘောတူပါသည်။"
+  "authLegalEnd": " ကို သဘောတူပါသည်။",
+  "adminTelegram": "Telegram",
+  "adminTelegramHint": "ဂဏန်း ၆ လုံး ကုဒ် ထုတ်ပါ။ ဘော့ထဲ ပို့ပါ။ ချိတ်ထားသော အက်ဒမင်သည် ဝယ်ယူမှုနှင့် နေ့စဉ် လာရောက်သူ အရေအတွက်ကို ရရှိမည်။",
+  "telegramGetCode": "ဂဏန်း ၆ လုံး ကုဒ် ရယူမည်",
+  "telegramCodeHelp": "ကုဒ် ထုတ်သောအခါ ဆိုက်က Telegram webhook ကို ချိတ်သည်။ ထို့နောက် ထိုကုဒ်ကို ဘော့ထံ ပို့ပါ။",
+  "telegramExpires": "ကုဒ် သက်တမ်းကုန်ရန်",
+  "telegramOpenBot": "Telegram ဘော့ ဖွင့်မည်",
+  "telegramDailyHour": "နေ့စဉ် အစီရင်ခံချိန်",
+  "telegramConnected": "ချိတ်ထားသော အက်ဒမင်များ",
+  "telegramDisconnect": "ဖြုတ်မည်",
+  "telegramNone": "Telegram အက်ဒမင် မချိတ်ရသေးပါ။"
 }

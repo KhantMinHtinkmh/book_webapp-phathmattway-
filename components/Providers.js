@@ -47,6 +47,16 @@ export function Providers({ children }) {
     if (storedTheme === "light" || storedTheme === "dark") setThemeState(storedTheme)
     setLibrary(readList(LIBRARY_KEY))
     setOwned(readList(OWNED_KEY))
+    let visitorKey = localStorage.getItem("phm-vid")
+    if (!visitorKey) {
+      visitorKey = crypto.randomUUID().replace(/-/g, "").slice(0, 32)
+      localStorage.setItem("phm-vid", visitorKey)
+    }
+    fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorKey }),
+    }).catch(() => {})
     loadCatalog()
       .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners }) => {
         setCategories(nextCategories)
