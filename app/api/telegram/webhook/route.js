@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createUserClient } from "@/lib/supabase-admin"
+import { telegramCopy } from "@/lib/telegram-copy"
 import { parsePairCode, sendTelegram, verifyTelegramSecret } from "@/lib/telegram"
 
 export async function GET() {
@@ -33,18 +34,12 @@ export async function POST(request) {
         p_username: username,
       })
       if (error) {
-        await sendTelegram(chatId, "That code is invalid or expired. Open Admin → Telegram and generate a new 6-digit code.")
+        await sendTelegram(chatId, telegramCopy.invalidCode)
       } else {
-        await sendTelegram(
-          chatId,
-          "Connected to Phat Hmat Tway. You will get a message when someone buys a book, plus the daily visitor count at the time set in the admin dashboard.",
-        )
+        await sendTelegram(chatId, telegramCopy.connected)
       }
     } else if (/^\/start/i.test(text) || text === "/help") {
-      await sendTelegram(
-        chatId,
-        "Open Phat Hmat Tway Admin → Telegram, generate a 6-digit code, then send that code here (or tap the link on the admin page).",
-      )
+      await sendTelegram(chatId, telegramCopy.start)
     }
   } catch {
     // Keep Telegram from retrying forever on app errors.

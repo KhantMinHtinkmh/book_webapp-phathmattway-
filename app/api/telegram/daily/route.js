@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createUserClient } from "@/lib/supabase-admin"
+import { telegramCopy } from "@/lib/telegram-copy"
 import { notifyAdmins, telegramToken } from "@/lib/telegram"
 
 function yangonNow() {
@@ -51,13 +52,12 @@ export async function GET(request) {
     const { data: stats, error: statsError } = await db.rpc("daily_report_stats", { p_report_day: reportDay })
     if (statsError) throw statsError
 
-    const text = [
-      `Phat Hmat Tway daily report`,
-      `Day: ${reportDay} (Asia/Rangoon)`,
-      `Unique visitors: ${stats?.visitors || 0}`,
-      `Purchases: ${stats?.purchases || 0}`,
-      `New accounts: ${stats?.signups || 0}`,
-    ].join("\n")
+    const text = telegramCopy.daily({
+      reportDay,
+      visitors: stats?.visitors || 0,
+      purchases: stats?.purchases || 0,
+      signups: stats?.signups || 0,
+    })
 
     const sent = await notifyAdmins(db, text)
     return NextResponse.json({ ok: true, sent, reportDay })

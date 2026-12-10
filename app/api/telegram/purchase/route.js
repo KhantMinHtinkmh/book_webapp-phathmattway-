@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createUserClient, readAccessToken } from "@/lib/supabase-admin"
+import { telegramCopy } from "@/lib/telegram-copy"
 import { notifyAdmins } from "@/lib/telegram"
 
 export async function POST(request) {
@@ -31,7 +32,7 @@ export async function POST(request) {
       const amount = Number(book.price_mmk || 0).toLocaleString("en-US")
       await notifyAdmins(
         userClient,
-        `New purchase on Phat Hmat Tway\n${book.title}\n${amount} MMK\nBuyer: ${email}`,
+        telegramCopy.purchase({ title: book.title, amount, email }),
       )
     }
     return NextResponse.json({ ok: true, notified: Boolean(inserted) })
