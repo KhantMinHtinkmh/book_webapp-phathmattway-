@@ -1223,13 +1223,20 @@ button { cursor: pointer; }
 
 @media (min-width: 900px) {
   .stage {
+    width: 100%;
+    max-width: none;
+    justify-content: stretch;
     background: var(--page-bg);
   }
   .app {
-    width: min(1240px, calc(100% - 64px));
+    width: 100%;
+    max-width: none;
     padding: 0 0 72px;
     display: flex;
     flex-direction: column;
+  }
+  main {
+    padding: 20px 28px 0;
   }
   .site-head {
     position: sticky;
@@ -1239,8 +1246,9 @@ button { cursor: pointer; }
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 20px;
-    margin: 0 0 28px;
-    padding: 18px 0 16px;
+    width: 100%;
+    margin: 0;
+    padding: 16px 28px;
     background: color-mix(in srgb, var(--bg) 86%, transparent);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
@@ -1278,18 +1286,20 @@ button { cursor: pointer; }
     position: static;
     transform: none;
     width: 100%;
-    margin: 0 0 20px;
+    margin: 16px 0 20px;
   }
   .home-banner {
-    border-radius: 28px;
+    width: calc(100% + 56px);
+    margin: 0 -28px 28px;
+    border-radius: 0;
   }
   .home-banner-track {
-    height: 360px;
+    height: min(42vw, 440px);
   }
   .home-banner-copy {
-    left: 32px;
+    left: 40px;
     right: 120px;
-    bottom: 28px;
+    bottom: 32px;
   }
   .home-banner-copy strong { font-size: 36px; }
   .lede { font-size: 18px; max-width: 42rem; margin: 8px 0 12px; }
@@ -1297,7 +1307,7 @@ button { cursor: pointer; }
   .rail-head h2, .page h2 { font-size: 26px; }
   .rail-row {
     grid-auto-flow: row;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     overflow: visible;
     padding: 18px 0 8px;
     margin: 0;
@@ -1305,17 +1315,18 @@ button { cursor: pointer; }
   }
   .cover-md { width: 100%; }
   .shelf-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 22px;
   }
   .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 18px;
   }
   .cat { min-height: 180px; padding: 24px; }
   .cat strong { font-size: 28px; }
   .detail {
     width: 100%;
+    max-width: none;
   }
   .detail-hero {
     display: grid;
