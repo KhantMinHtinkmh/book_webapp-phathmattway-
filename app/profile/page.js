@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { Avatar } from "@/components/Avatar"
+import { InstallPanel } from "@/components/InstallPanel"
 import { signOutUser, updateProfile, uploadAvatar } from "@/lib/auth"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
@@ -108,6 +109,8 @@ export default function ProfilePage() {
           </button>
         </form>
       ) : null}
+
+      <InstallPanel />
 
       <section className="panel">
         <h2>{t(lang, "appearance")}</h2>

@@ -9,6 +9,8 @@
   "installAction": "Install",
   "installLater": "Not now",
   "installIos": "Tap Share, then Add to Home Screen.",
+  "installDone": "This is already installed. Open it from your home screen.",
+  "installHint": "If Install is dimmed, use the browser menu: Add to Home screen.",
   "home": "Home",
   "categories": "Categories",
   "search": "Search",

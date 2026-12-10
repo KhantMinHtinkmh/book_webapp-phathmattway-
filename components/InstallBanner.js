@@ -2,26 +2,18 @@
 
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
+import {
+  alreadyInstalled,
+  getDeferredPrompt,
+  initPwaInstall,
+  isIosSafari,
+  promptInstall,
+  subscribePwa,
+} from "@/lib/pwa-install"
 import { useApp } from "./Providers"
 
 const DISMISS_KEY = "phm-install-dismissed"
 const WAIT_MS = 14 * 24 * 60 * 60 * 1000
-
-function alreadyInstalled() {
-  if (typeof window === "undefined") return true
-  if (window.matchMedia("(display-mode: standalone)").matches) return true
-  if (window.navigator.standalone) return true
-  if (window.PhatHmat) return true
-  return false
-}
-
-function isIosSafari() {
-  const ua = window.navigator.userAgent || ""
-  const ios = /iPhone|iPad|iPod/i.test(ua)
-  const webkit = /WebKit/i.test(ua)
-  const crios = /CriOS|FxiOS|EdgiOS/i.test(ua)
-  return ios && webkit && !crios
-}
 
 function wasDismissed() {
   try {
@@ -37,34 +29,25 @@ function wasDismissed() {
 
 export function InstallBanner() {
   const { lang } = useApp()
-  const [deferred, setDeferred] = useState(null)
   const [open, setOpen] = useState(false)
   const [ios, setIos] = useState(false)
+  const [canPrompt, setCanPrompt] = useState(false)
 
   useEffect(() => {
-    if (alreadyInstalled() || wasDismissed()) return undefined
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {})
-    }
-
-    const onPrompt = (event) => {
-      event.preventDefault()
-      setDeferred(event)
-      setOpen(true)
-    }
-    window.addEventListener("beforeinstallprompt", onPrompt)
-
+    initPwaInstall()
+    if (alreadyInstalled()) return undefined
+    setIos(isIosSafari())
+    setCanPrompt(Boolean(getDeferredPrompt()))
+    const stop = subscribePwa(() => {
+      setCanPrompt(true)
+      if (!wasDismissed() && !alreadyInstalled()) setOpen(true)
+    })
     const timer = window.setTimeout(() => {
       if (alreadyInstalled() || wasDismissed()) return
-      if (isIosSafari()) {
-        setIos(true)
-        setOpen(true)
-      }
+      if (isIosSafari()) setOpen(true)
     }, 1800)
-
     return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt)
+      stop()
       window.clearTimeout(timer)
     }
   }, [])
@@ -79,15 +62,8 @@ export function InstallBanner() {
   }
 
   async function install() {
-    if (deferred) {
-      deferred.prompt()
-      await deferred.userChoice
-      setDeferred(null)
-      dismiss()
-      return
-    }
-    if (ios) return
-    dismiss()
+    const result = await promptInstall()
+    if (result !== "unavailable") dismiss()
   }
 
   if (!open) return null
@@ -100,7 +76,7 @@ export function InstallBanner() {
         <p>{ios ? t(lang, "installIos") : t(lang, "installBody")}</p>
       </div>
       <div className="install-actions">
-        {!ios ? (
+        {!ios && canPrompt ? (
           <button type="button" className="install-go" onClick={install}>
             {t(lang, "installAction")}
           </button>

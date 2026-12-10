@@ -655,6 +655,7 @@ button { cursor: pointer; }
 .legal-page p { margin: 0 0 12px; line-height: 1.65; color: var(--ghost); }
 .legal-kicker { margin: 0 0 12px; font-family: var(--font-ui), var(--font-my), sans-serif; }
 .legal-also { margin-top: 28px; font-family: var(--font-ui), var(--font-my), sans-serif; }
+.panel .listen { margin-top: 12px; }
 .profile-card {
   display: flex;
   gap: 16px;

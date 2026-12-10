@@ -9,6 +9,8 @@
   "installAction": "ထည့်သွင်းမည်",
   "installLater": "နောက်မှ",
   "installIos": "Share ကို နှိပ်ပြီး Add to Home Screen ကို ရွေးပါ။",
+  "installDone": "ထည့်သွင်းပြီးသား ဖြစ်သည်။ ပင်မစာမျက်နှာက အိုင်ကွန်မှ ဖွင့်ပါ။",
+  "installHint": "ထည့်သွင်းမည် မနှိပ်နိုင်သေးလျှင် ဘရောက်ဇာ မီနူးမှ Add to Home screen ကို သုံးပါ။",
   "home": "ပင်မ",
   "categories": "အမျိုးအစား",
   "search": "ရှာဖွေ",
