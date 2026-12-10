@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
+import { chunkSpeechText, pickVoice, waitForVoices } from "@/lib/device-speech"
 import { getProfile, isAdminUser } from "@/lib/auth"
 import { supabase } from "@/src/lib/supabase"
 
@@ -37,6 +38,8 @@ export function Providers({ children }) {
   const [profile, setProfile] = useState(null)
   const [authReady, setAuthReady] = useState(false)
   const utteranceRef = useRef(null)
+  const speechKeepAlive = useRef(null)
+  const speechQueue = useRef([])
   const booksRef = useRef([])
   booksRef.current = books
 
@@ -115,6 +118,8 @@ export function Providers({ children }) {
 
   useEffect(() => {
     return () => {
+      if (speechKeepAlive.current) clearInterval(speechKeepAlive.current)
+      speechQueue.current = []
       if (typeof window !== "undefined") window.speechSynthesis?.cancel()
     }
   }, [])
@@ -158,38 +163,62 @@ export function Providers({ children }) {
     })
   }
 
+  function clearSpeechKeepAlive() {
+    if (speechKeepAlive.current) {
+      clearInterval(speechKeepAlive.current)
+      speechKeepAlive.current = null
+    }
+  }
+
   function stop() {
+    speechQueue.current = []
+    clearSpeechKeepAlive()
     window.speechSynthesis?.cancel()
     utteranceRef.current = null
     setPlayer((current) => (current ? { ...current, status: "idle", progress: 0 } : null))
   }
 
-  function speak(book, speechLang) {
+  function speakNextChunk(book, speechLang, voice, totalChars, spoken) {
+    const next = speechQueue.current.shift()
+    if (!next) {
+      clearSpeechKeepAlive()
+      setPlayer((current) =>
+        current && current.slug === book.slug ? { ...current, status: "idle", progress: 1 } : current
+      )
+      return
+    }
+    const utterance = new SpeechSynthesisUtterance(next)
+    if (voice) utterance.voice = voice
+    utterance.lang = speechLang === "my" ? "my-MM" : "en-US"
+    utterance.rate = speechLang === "my" ? 0.92 : 1
+    utterance.onboundary = (event) => {
+      if (!totalChars) return
+      const progress = Math.min(1, (spoken + (event.charIndex || 0)) / totalChars)
+      setPlayer((current) => (current ? { ...current, progress } : current))
+    }
+    utterance.onend = () => speakNextChunk(book, speechLang, voice, totalChars, spoken + next.length)
+    utterance.onerror = () => speakNextChunk(book, speechLang, voice, totalChars, spoken + next.length)
+    utteranceRef.current = utterance
+    window.speechSynthesis.speak(utterance)
+  }
+
+  async function speak(book, speechLang) {
     if (typeof window === "undefined" || !window.speechSynthesis) {
       setVoiceNote(true)
       return
     }
+    const text = book[speechLang]?.summaryPlain || ""
+    const chunks = chunkSpeechText(text)
+    if (!chunks.length) {
+      setVoiceNote(true)
+      return
+    }
     window.speechSynthesis.cancel()
-    const text = book[speechLang].summaryPlain || ""
-    const utterance = new SpeechSynthesisUtterance(text)
-    const voices = window.speechSynthesis.getVoices()
-    const wanted = speechLang === "my" ? "my" : "en"
-    const match = voices.find((voice) => voice.lang.toLowerCase().startsWith(wanted))
-    if (match) utterance.voice = match
-    utterance.lang = speechLang === "my" ? "my-MM" : "en-US"
-    utterance.rate = speechLang === "my" ? 0.92 : 1
-    setVoiceNote(!match && voices.length > 0 && speechLang === "my")
-    utterance.onboundary = (event) => {
-      if (!text.length) return
-      const progress = Math.min(1, (event.charIndex || 0) / text.length)
-      setPlayer((current) => (current ? { ...current, progress } : current))
-    }
-    utterance.onend = () => {
-      setPlayer((current) =>
-        current && current.slug === book.slug ? { ...current, status: "idle", progress: 1 } : current
-      )
-    }
-    utteranceRef.current = utterance
+    const voices = await waitForVoices()
+    const voice = pickVoice(voices, speechLang)
+    setVoiceNote(speechLang === "my" && (!voice || !/my|burm|myanmar/i.test(`${voice.lang} ${voice.name}`)))
+    speechQueue.current = chunks
+    const totalChars = chunks.join(" ").length
     setPlayer({
       slug: book.slug,
       lang: speechLang,
@@ -197,11 +226,18 @@ export function Providers({ children }) {
       status: "playing",
       progress: 0,
     })
-    window.speechSynthesis.speak(utterance)
+    clearSpeechKeepAlive()
+    speechKeepAlive.current = setInterval(() => {
+      if (!window.speechSynthesis.speaking) return
+      window.speechSynthesis.pause()
+      window.speechSynthesis.resume()
+    }, 12000)
+    speakNextChunk(book, speechLang, voice, totalChars, 0)
   }
 
   function togglePlay(book, speechLang) {
-    if (!book?.[speechLang]?.summary?.length) return
+    const hasText = book?.[speechLang]?.summaryPlain || book?.[speechLang]?.summary?.length
+    if (!hasText) return
     if (player?.slug === book.slug && player.status === "playing") {
       window.speechSynthesis?.pause()
       setPlayer({ ...player, status: "paused" })

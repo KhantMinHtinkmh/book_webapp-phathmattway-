@@ -87,7 +87,8 @@ export default function BookPage() {
             <Headphones />
             {playing ? t(lang, "pause") : paused ? t(lang, "resume") : t(lang, "listen")}
           </button>
-          {voiceNote && playing ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
+          <p className="muted listen-hint">{t(lang, "listenHint")}</p>
+          {voiceNote ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
           {notice ? <p className="voice-note">{notice}</p> : null}
           <div
             className="summary-lock"

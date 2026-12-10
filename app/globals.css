@@ -331,6 +331,7 @@ button { cursor: pointer; }
   box-shadow: none;
 }
 .listen svg { width: 22px; height: 22px; fill: none; stroke: white; stroke-width: 1.8; }
+.listen-hint { margin: 8px 0 0; font-size: 13px; }
 .buy {
   margin-top: 22px;
   background: transparent;
