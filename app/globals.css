@@ -1093,6 +1093,54 @@ button { cursor: pointer; }
   color: #e8eefc;
 }
 .admin-desk .muted { color: #8ea0c8; }
+.admin-panel {
+  background: #111d36;
+  border: 1px solid rgba(90, 140, 255, 0.12);
+  border-radius: 18px;
+  padding: 18px 18px 8px;
+  margin-bottom: 16px;
+}
+.admin-panel h2 { margin: 0 0 8px; font-size: 18px; }
+.maint-toggles, .maint-picker { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.maint-toggles li, .maint-picker li, .maint-user header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(90, 140, 255, 0.1);
+}
+.maint-toggles button, .maint-picker button, .maint-user header button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+  background: #1e3a6e;
+  color: #e8eefc;
+}
+.maint-toggles button.on { background: #dc2626; }
+.maint-user { margin: 16px 0 22px; }
+.maint-user fieldset {
+  border: 1px solid rgba(90, 140, 255, 0.12);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.maint-user label { display: flex; gap: 8px; align-items: center; }
+.maint-screen { text-align: center; padding: 48px 16px; }
+.maint-badge {
+  display: inline-block;
+  background: #7f1d1d;
+  color: #fecaca;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.maint-feature { margin-top: 16px; font-weight: 700; }
 .admin-desk .summary-tool-group button,
 .admin-desk .summary-tool-group select {
   background: #fff;

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
 import { getProfile, isAdminUser } from "@/lib/auth"
+import { loadMaintenanceStatus } from "@/lib/maintenance"
 import { supabase } from "@/src/lib/supabase"
 
 const AppContext = createContext(null)
@@ -34,6 +35,7 @@ export function Providers({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [authReady, setAuthReady] = useState(false)
+  const [maintenance, setMaintenance] = useState({ flags: {}, onAllowList: false, allowedFeatures: [] })
   const booksRef = useRef([])
   booksRef.current = books
 
@@ -67,11 +69,22 @@ export function Providers({ children }) {
       .finally(() => setReady(true))
 
     let ignore = false
+    function refreshMaintenance(nextUser) {
+      loadMaintenanceStatus(nextUser?.id)
+        .then((status) => {
+          if (!ignore) setMaintenance(status)
+        })
+        .catch(() => {
+          if (!ignore) setMaintenance({ flags: {}, onAllowList: false, allowedFeatures: [] })
+        })
+    }
+    refreshMaintenance(null)
     supabase.auth.getSession().then(({ data }) => {
       if (ignore) return
       const nextUser = data.session?.user || null
       setUser(nextUser)
       setAuthReady(true)
+      refreshMaintenance(nextUser)
       if (nextUser) {
         getProfile(nextUser.id)
           .then((row) => {
@@ -86,6 +99,7 @@ export function Providers({ children }) {
       const nextUser = session?.user || null
       setUser(nextUser)
       setAuthReady(true)
+      refreshMaintenance(nextUser)
       if (!nextUser) {
         setProfile(null)
         setBooks((list) =>
@@ -183,8 +197,10 @@ export function Providers({ children }) {
       setProfile,
       authReady,
       isAdmin: isAdminUser(user),
+      maintenance,
+      refreshMaintenance: () => loadMaintenanceStatus(user?.id).then(setMaintenance),
     }),
-    [lang, theme, ready, library, owned, categories, books, banners, catalogError, user, profile, authReady]
+    [lang, theme, ready, library, owned, categories, books, banners, catalogError, user, profile, authReady, maintenance]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

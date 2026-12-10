@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation"
 import { Avatar } from "@/components/Avatar"
 import { InstallBanner } from "@/components/InstallBanner"
 import { t } from "@/lib/i18n"
+import { FEATURES, featureForPath, isFeatureBlocked } from "@/lib/maintenance"
+import { MaintenanceScreen } from "./MaintenanceScreen"
 import { useApp } from "./Providers"
 
 const links = [
@@ -17,10 +19,14 @@ const links = [
 
 export function Shell({ children }) {
   const pathname = usePathname()
-  const { lang, setLang, user, profile } = useApp()
+  const { lang, setLang, user, profile, maintenance } = useApp()
   if (pathname.startsWith("/admin")) {
     return children
   }
+
+  const featureId = featureForPath(pathname)
+  const blocked = featureId ? isFeatureBlocked(maintenance, featureId) : false
+  const featureKey = FEATURES.find((item) => item.id === featureId)?.key
 
   return (
     <div className="stage">
@@ -53,7 +59,7 @@ export function Shell({ children }) {
 
         <InstallBanner />
 
-        <main>{children}</main>
+        <main>{blocked ? <MaintenanceScreen lang={lang} featureKey={featureKey} /> : children}</main>
       </div>
     </div>
   )

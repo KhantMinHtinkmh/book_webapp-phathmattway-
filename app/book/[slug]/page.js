@@ -9,11 +9,14 @@ import { PaymentModal } from "@/components/PaymentModal"
 import { SummaryBody } from "@/components/SummaryBody"
 import { notifyBookPurchase } from "@/lib/notify-purchase"
 import { useApp } from "@/components/Providers"
+import { MaintenanceScreen } from "@/components/MaintenanceScreen"
+import { isFeatureBlocked } from "@/lib/maintenance"
 
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, ownBook, books, ready, ensureBook, user, authReady } = useApp()
+  const { lang, owned, ownBook, books, ready, ensureBook, user, authReady, maintenance } = useApp()
+  const checkoutBlocked = isFeatureBlocked(maintenance, "checkout")
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
   const [payOpen, setPayOpen] = useState(false)
@@ -112,7 +115,17 @@ export default function BookPage() {
           </div>
         </section>
       )}
-      {payOpen ? (
+      {payOpen && checkoutBlocked ? (
+        <div className="pay-overlay" role="dialog">
+          <div className="pay-card">
+            <MaintenanceScreen lang={lang} featureKey="maintCheckout" />
+            <button type="button" className="pay-cancel" onClick={() => setPayOpen(false)}>
+              {t(lang, "back")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {payOpen && !checkoutBlocked ? (
         <PaymentModal
           lang={lang}
           book={book}

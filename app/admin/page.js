@@ -43,6 +43,10 @@ export default function AdminHomePage() {
           <strong>{t(lang, "adminTelegram")}</strong>
           <span>{t(lang, "telegramGetCode")}</span>
         </Link>
+        <Link href="/admin/maintenance" className="admin-stat">
+          <strong>{t(lang, "adminMaintenance")}</strong>
+          <span>{t(lang, "maintToggles")}</span>
+        </Link>
       </div>
     </AdminShell>
   )
