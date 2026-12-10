@@ -1,0 +1,68 @@
+"use client"
+
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { signInAdmin } from "@/lib/auth"
+import { t } from "@/lib/i18n"
+import { useApp } from "@/components/Providers"
+
+export default function AdminLoginPage() {
+  const router = useRouter()
+  const { lang, user, isAdmin, authReady } = useApp()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (authReady && user && isAdmin) router.replace("/admin")
+  }, [authReady, user, isAdmin, router])
+
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError("")
+    try {
+      await signInAdmin({ email, password })
+      router.replace("/admin")
+    } catch {
+      setError(t(lang, "adminDenied"))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="admin-desk">
+      <div className="admin-login-card">
+        <p className="admin-logo-plain">Phat Hmat Tway</p>
+        <h1>{t(lang, "adminLogIn")}</h1>
+        <form className="admin-form" onSubmit={submit}>
+          <label>
+            {t(lang, "email")}
+            <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          </label>
+          <label>
+            {t(lang, "password")}
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={6}
+            />
+          </label>
+          {error ? <p className="admin-alert">{error}</p> : null}
+          <button type="submit" className="admin-primary" disabled={busy}>
+            {busy ? t(lang, "pleaseWait") : t(lang, "adminLogIn")}
+          </button>
+        </form>
+        <p>
+          <Link href="/">{t(lang, "backHome")}</Link>
+        </p>
+      </div>
+    </div>
+  )
+}

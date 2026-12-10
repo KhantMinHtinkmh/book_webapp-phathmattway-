@@ -1,0 +1,135 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect } from "react"
+import { signOutUser } from "@/lib/auth"
+import { t } from "@/lib/i18n"
+import { Avatar } from "./Avatar"
+import { useApp } from "./Providers"
+
+const links = [
+  { href: "/admin", key: "adminHome", match: (path) => path === "/admin", icon: DashIcon },
+  { href: "/admin/maintenance", key: "adminMaintenance", match: (path) => path.startsWith("/admin/maintenance"), icon: WrenchIcon },
+  { href: "/admin/books", key: "adminBooks", match: (path) => path.startsWith("/admin/books"), icon: BookIcon },
+  { href: "/admin/weekly", key: "weeklyPicks", match: (path) => path.startsWith("/admin/weekly"), icon: StarIcon },
+  { href: "/admin/categories", key: "adminCategories", match: (path) => path.startsWith("/admin/categories"), icon: GridIcon },
+  { href: "/admin/banners", key: "adminBanners", match: (path) => path.startsWith("/admin/banners"), icon: BannerIcon },
+  { href: "/admin/telegram", key: "adminTelegram", match: (path) => path.startsWith("/admin/telegram"), icon: ChatIcon },
+]
+
+export function AdminShell({ children, requireAdmin = true, title, meta, action }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const { lang, user, profile, authReady, isAdmin } = useApp()
+
+  useEffect(() => {
+    if (!requireAdmin || !authReady) return
+    if (!user || !isAdmin) router.replace("/admin/login")
+  }, [requireAdmin, authReady, user, isAdmin, router])
+
+  if (requireAdmin && (!authReady || !user || !isAdmin)) {
+    return (
+      <div className="admin-desk">
+        <p className="admin-loading">{t(lang, "loading")}</p>
+      </div>
+    )
+  }
+
+  const heading = title || t(lang, "admin")
+
+  return (
+    <div className="admin-desk">
+      <div className="admin-card">
+        <aside className="admin-side">
+          <p className="admin-logo">Phat Hmat Tway</p>
+          <nav className="admin-side-nav">
+            {links.map((link) => {
+              const Icon = link.icon
+              const on = link.match(pathname)
+              return (
+                <Link key={link.href} href={link.href} className={on ? "on" : ""}>
+                  <Icon />
+                  {t(lang, link.key)}
+                </Link>
+              )
+            })}
+          </nav>
+          <div className="admin-side-foot">
+            <Link href="/">{t(lang, "backHome")}</Link>
+            {user ? (
+              <button type="button" onClick={() => signOutUser().then(() => router.replace("/admin/login"))}>
+                {t(lang, "logOut")}
+              </button>
+            ) : null}
+          </div>
+        </aside>
+        <section className="admin-main">
+          <header className="admin-head">
+            <div>
+              <h1>{heading}</h1>
+              {meta ? <p>{meta}</p> : null}
+            </div>
+            <div className="admin-head-tools">
+              {action}
+              <Avatar profile={profile} user={user} size={40} />
+            </div>
+          </header>
+          {children}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function DashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 4h7v7H4zm9 0h7v16h-7zM4 13h7v7H4z" />
+    </svg>
+  )
+}
+function BookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 0-2 2V4z" />
+      <path d="M6 20a2 2 0 0 1 2-2h13" />
+    </svg>
+  )
+}
+function GridIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" />
+    </svg>
+  )
+}
+function BannerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 6h16v12H4z" />
+      <path d="M4 15l4-3 3 2 5-5 4 3" />
+    </svg>
+  )
+}
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 5h14v10H8l-3 3z" />
+    </svg>
+  )
+}
+function WrenchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L16 11l-3-3z" />
+    </svg>
+  )
+}
+function StarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.5 14.6 9l6 .7-4.5 4.1 1.3 5.9L12 16.8 6.6 19.7 7.9 13.8 3.4 9.7l6-.7z" />
+    </svg>
+  )
+}
