@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
+import { MaintenanceScreen } from "@/components/MaintenanceScreen"
 import { useApp } from "@/components/Providers"
 import { FEATURES } from "@/lib/maintenance"
 import { t } from "@/lib/i18n"
@@ -133,6 +134,13 @@ export default function AdminMaintenancePage() {
   return (
     <AdminShell title={t(lang, "adminMaintenance")} meta={t(lang, "adminMaintenanceHint")}>
       {error ? <p className="admin-alert">{error}</p> : null}
+
+      <section className="admin-panel">
+        <h2>{t(lang, "maintPreview")}</h2>
+        <div className="maint-preview-frame">
+          <MaintenanceScreen lang={lang} featureKey="maintBrowse" />
+        </div>
+      </section>
 
       <section className="admin-panel">
         <h2>{t(lang, "maintToggles")}</h2>

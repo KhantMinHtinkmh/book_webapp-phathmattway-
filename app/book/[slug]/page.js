@@ -118,10 +118,7 @@ export default function BookPage() {
       {payOpen && checkoutBlocked ? (
         <div className="pay-overlay" role="dialog">
           <div className="pay-card">
-            <MaintenanceScreen lang={lang} featureKey="maintCheckout" />
-            <button type="button" className="pay-cancel" onClick={() => setPayOpen(false)}>
-              {t(lang, "back")}
-            </button>
+            <MaintenanceScreen lang={lang} featureKey="maintCheckout" compact onDismiss={() => setPayOpen(false)} />
           </div>
         </div>
       ) : null}
