@@ -157,7 +157,7 @@
   "telegramCodeHelp": "The site will connect the Telegram webhook when you generate a code. Then send that code to the bot.",
   "telegramExpires": "Code expires in",
   "telegramOpenBot": "Open Telegram bot",
-  "telegramDailyHour": "Daily report time",
+  "telegramDailyHour": "Daily report time (Asia/Rangoon). On the current host the job runs once a day at 21:00.",
   "telegramConnected": "Connected admins",
   "telegramDisconnect": "Disconnect",
   "telegramNone": "No Telegram admin is connected yet."
