@@ -331,7 +331,6 @@ button { cursor: pointer; }
   box-shadow: none;
 }
 .listen svg { width: 22px; height: 22px; fill: none; stroke: white; stroke-width: 1.8; }
-.listen-hint { margin: 8px 0 0; font-size: 13px; }
 .buy {
   margin-top: 22px;
   background: transparent;
@@ -515,40 +514,6 @@ button { cursor: pointer; }
   stroke-linejoin: round;
 }
 .tabbar a.active svg { fill: currentColor; }
-
-.mini-player {
-  position: fixed;
-  left: 50%;
-  bottom: 86px;
-  transform: translateX(-50%);
-  width: min(640px, calc(100% - 20px));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: var(--player-bg);
-  border-radius: 16px;
-  padding: 12px 14px 16px;
-  z-index: 6;
-  overflow: hidden;
-}
-.mini-player small { display: block; color: var(--accent); }
-.mini-player strong { display: block; }
-.mini-player button {
-  border: 0;
-  background: white;
-  color: #16162e;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-.mini-player i {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 3px;
-  background: var(--red);
-}
 
 .auth-page { width: min(440px, 100%); }
 .auth-card {
@@ -1147,7 +1112,6 @@ button { cursor: pointer; }
 }
 
 .empty { padding: 24px 0; }
-.with-player { padding-bottom: 72px; }
 
 @media (min-width: 800px) {
   .app {
@@ -1166,7 +1130,6 @@ button { cursor: pointer; }
     margin: 0 0 20px;
   }
   main { order: 1; }
-  .mini-player { order: 2; }
   .rail-row {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));

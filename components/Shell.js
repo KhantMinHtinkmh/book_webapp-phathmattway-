@@ -16,7 +16,7 @@ const links = [
 
 export function Shell({ children }) {
   const pathname = usePathname()
-  const { lang, setLang, player, stop, books, user, profile } = useApp()
+  const { lang, setLang, user, profile } = useApp()
   const showBrand =
     pathname === "/" ||
     pathname === "/categories" ||
@@ -25,8 +25,6 @@ export function Shell({ children }) {
     pathname === "/signup" ||
     pathname === "/privacy" ||
     pathname === "/terms"
-  const playing = player && player.status !== "idle" ? books.find((book) => book.slug === player.slug) : null
-
   if (pathname.startsWith("/admin")) {
     return children
   }
@@ -52,27 +50,7 @@ export function Shell({ children }) {
           </header>
         ) : null}
 
-        <main className={playing ? "with-player" : ""}>{children}</main>
-
-        {playing ? (
-          <Link href={`/book/${playing.slug}`} className="mini-player">
-            <span>
-              <small>{t(lang, "nowPlaying")}</small>
-              <strong>{player.title}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={(event) => {
-                event.preventDefault()
-                stop()
-              }}
-              aria-label={t(lang, "pause")}
-            >
-              ■
-            </button>
-            <i style={{ width: `${Math.round(player.progress * 100)}%` }} />
-          </Link>
-        ) : null}
+        <main>{children}</main>
 
         <nav className="tabbar">
           {links.map((link) => {

@@ -13,7 +13,7 @@ import { useApp } from "@/components/Providers"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, ownBook, togglePlay, player, voiceNote, books, ready, ensureBook, user, authReady } = useApp()
+  const { lang, owned, ownBook, books, ready, ensureBook, user, authReady } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
   const [payOpen, setPayOpen] = useState(false)
@@ -47,8 +47,6 @@ export default function BookPage() {
   }
 
   const text = book[lang]
-  const playing = player?.slug === book.slug && player.status === "playing"
-  const paused = player?.slug === book.slug && player.status === "paused"
   const canRead = Boolean(user)
   const next = encodeURIComponent(`/book/${book.slug}`)
 
@@ -83,12 +81,6 @@ export default function BookPage() {
       </p>
       {canRead ? (
         <>
-          <button type="button" className="listen" onClick={() => togglePlay(book, lang)}>
-            <Headphones />
-            {playing ? t(lang, "pause") : paused ? t(lang, "resume") : t(lang, "listen")}
-          </button>
-          <p className="muted listen-hint">{t(lang, "listenHint")}</p>
-          {voiceNote ? <p className="voice-note">{t(lang, "voiceNote")}</p> : null}
           {notice ? <p className="voice-note">{notice}</p> : null}
           <div
             className="summary-lock"
@@ -132,14 +124,5 @@ export default function BookPage() {
         />
       ) : null}
     </article>
-  )
-}
-
-function Headphones() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 13a8 8 0 0 1 16 0" />
-      <path d="M4 13v5a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2zm16 0v5a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2z" />
-    </svg>
   )
 }
