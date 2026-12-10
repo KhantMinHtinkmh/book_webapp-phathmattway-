@@ -5,19 +5,17 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Bundle
-import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.chaquo.python.Python
+import org.json.JSONArray
 import java.util.concurrent.Executors
+
 class MainActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private var engine: NaraEngine? = null
@@ -28,21 +26,25 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         val web = findViewById<WebView>(R.id.web)
-        val status = findViewById<TextView>(R.id.status)
-        val box = findViewById<LinearLayout>(R.id.statusBox)
+        val listen = findViewById<Button>(R.id.listen)
         val test = findViewById<Button>(R.id.testVoice)
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.webChromeClient = WebChromeClient()
-        web.addJavascriptInterface(JsBridge(), "PhatHmat")
-        web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) {
-                view.evaluateJavascript(INJECT, null)
-            }
-        }
+        web.webViewClient = WebViewClient()
         web.loadUrl("https://www.phathmattway.com")
 
+        listen.setOnClickListener {
+            web.evaluateJavascript(SUMMARY_JS) { raw ->
+                val text = readJsString(raw)
+                if (text.length < 8) {
+                    Toast.makeText(this, "Open a book summary first.", Toast.LENGTH_SHORT).show()
+                } else {
+                    speak(text)
+                }
+            }
+        }
         test.setOnClickListener {
             speak("မင်္ဂလာပါ။ ဒါက Nara Mini အသံ စမ်းသပ်မှု ဖြစ်ပါတယ်။")
         }
@@ -61,28 +63,16 @@ class MainActivity : AppCompatActivity() {
 
         worker.execute {
             try {
-                runOnUiThread { status.text = "Copying Nara Mini Shoon voice onto the phone…" }
-                val dir = VoiceStore.ensureShoon(this)
-                runOnUiThread { status.text = "Loading Nara Mini…" }
-                engine = NaraEngine(dir)
+                engine = NaraEngine(applicationContext)
                 runOnUiThread {
-                    status.text = "Nara Mini (Shoon) is ready. Open a summary, then tap နားထောင်မည်."
-                    findViewById<ProgressBar>(R.id.progress).visibility = ProgressBar.GONE
-                    box.postDelayed({ box.visibility = LinearLayout.GONE }, 4000)
+                    listen.isEnabled = true
+                    test.isEnabled = true
                 }
             } catch (error: Exception) {
                 runOnUiThread {
-                    status.text = "Could not load Nara: ${error.message}"
-                    findViewById<ProgressBar>(R.id.progress).isIndeterminate = false
+                    Toast.makeText(this, "Could not load Nara: ${error.message}", Toast.LENGTH_LONG).show()
                 }
             }
-        }
-    }
-
-    inner class JsBridge {
-        @JavascriptInterface
-        fun listen(text: String) {
-            speak(text)
         }
     }
 
@@ -94,7 +84,6 @@ class MainActivity : AppCompatActivity() {
         }
         worker.execute {
             try {
-                runOnUiThread { Toast.makeText(this, "Nara is speaking…", Toast.LENGTH_SHORT).show() }
                 val py = Python.getInstance().getModule("nara_bridge")
                 val pieces = py.callAttr("phoneme_pieces", text)
                 val n = pieces.asList().size
@@ -153,21 +142,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val INJECT = """
-        (function(){
-          if (document.getElementById('phm-nara-listen')) return;
-          var b=document.createElement('button');
-          b.id='phm-nara-listen';
-          b.textContent='နားထောင်မည် · Nara';
-          b.style.cssText='position:fixed;right:16px;bottom:96px;z-index:99999;padding:12px 16px;border-radius:999px;background:#e11d2e;color:#fff;border:0;font-weight:700;font-size:14px;';
-          b.onclick=function(){
-            var el=document.querySelector('.summary-lock') || document.querySelector('article');
-            var t=el?el.innerText.trim():'';
-            if(!t || t.length<8){ alert('Open a book summary first, then tap Listen.'); return; }
-            PhatHmat.listen(t);
-          };
-          document.body.appendChild(b);
-        })();
-        """
+        private const val SUMMARY_JS =
+            "(function(){var el=document.querySelector('.summary-lock');return el?el.innerText.trim():'';})()"
+
+        private fun readJsString(raw: String?): String {
+            if (raw.isNullOrBlank() || raw == "null") return ""
+            return try {
+                JSONArray("[$raw]").getString(0)
+            } catch (_: Exception) {
+                raw.trim().trim('"')
+            }
+        }
     }
 }

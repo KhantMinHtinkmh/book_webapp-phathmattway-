@@ -3,26 +3,39 @@ package com.phathmattway.reader
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import android.content.Context
+import android.content.res.AssetFileDescriptor
 import org.json.JSONObject
-import java.io.File
+import java.io.FileInputStream
+import java.nio.ByteBuffer
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.nio.channels.FileChannel
 import kotlin.math.abs
 
-class NaraEngine(voiceDir: File) : AutoCloseable {
+class NaraEngine(context: Context) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment()
     private val opts = OrtSession.SessionOptions().apply {
         setIntraOpNumThreads(2)
         setInterOpNumThreads(1)
     }
-    private val encoder = env.createSession(File(voiceDir, "encoder.onnx").absolutePath, opts)
-    private val decoder = env.createSession(File(voiceDir, "decoder.onnx").absolutePath, opts)
+    // Keep mapped APK pages alive; ONNX reads them directly (no copy onto the phone).
+    private val encoderMap: ByteBuffer
+    private val decoderMap: ByteBuffer
+    private val encoder: OrtSession
+    private val decoder: OrtSession
     private val vocab: Map<String, Long>
     private val centers: DoubleArray
     private val styles: Array<FloatArray>
 
     init {
-        val raw = File(voiceDir, "voice.json").readText()
+        val mappedEnc = mapAsset(context, "nara/shoon/encoder.onnx")
+        val mappedDec = mapAsset(context, "nara/shoon/decoder.onnx")
+        encoderMap = mappedEnc
+        decoderMap = mappedDec
+        encoder = env.createSession(mappedEnc, opts)
+        decoder = env.createSession(mappedDec, opts)
+        val raw = context.assets.open("nara/shoon/voice.json").bufferedReader().use { it.readText() }
         val json = JSONObject(raw)
         val vocabObj = json.getJSONObject("vocab")
         vocab = vocabObj.keys().asSequence().associateWith { vocabObj.getLong(it) }
@@ -132,5 +145,15 @@ class NaraEngine(voiceDir: File) : AutoCloseable {
         encoder.close()
         decoder.close()
         opts.close()
+    }
+
+    companion object {
+        private fun mapAsset(context: Context, path: String): ByteBuffer {
+            context.assets.openFd(path).use { afd ->
+                FileInputStream(afd.fileDescriptor).use { input ->
+                    return input.channel.map(FileChannel.MapMode.READ_ONLY, afd.startOffset, afd.declaredLength)
+                }
+            }
+        }
     }
 }
