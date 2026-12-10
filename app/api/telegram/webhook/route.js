@@ -2,6 +2,10 @@ import { NextResponse } from "next/server"
 import { createUserClient } from "@/lib/supabase-admin"
 import { parsePairCode, sendTelegram, verifyTelegramSecret } from "@/lib/telegram"
 
+export async function GET() {
+  return NextResponse.json({ ok: true })
+}
+
 export async function POST(request) {
   if (!verifyTelegramSecret(request)) {
     return NextResponse.json({ ok: false }, { status: 401 })
@@ -36,7 +40,7 @@ export async function POST(request) {
           "Connected to Phat Hmat Tway. You will get a message when someone buys a book, plus the daily visitor count at the time set in the admin dashboard.",
         )
       }
-    } else if (text.startsWith("/start") || text === "/help") {
+    } else if (/^\/start/i.test(text) || text === "/help") {
       await sendTelegram(
         chatId,
         "Open Phat Hmat Tway Admin → Telegram, generate a 6-digit code, then send that code here (or tap the link on the admin page).",
