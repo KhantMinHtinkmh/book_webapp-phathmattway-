@@ -10,12 +10,12 @@ import { useApp } from "./Providers"
 
 const links = [
   { href: "/admin", key: "adminHome", match: (path) => path === "/admin", icon: DashIcon },
+  { href: "/admin/maintenance", key: "adminMaintenance", match: (path) => path.startsWith("/admin/maintenance"), icon: WrenchIcon },
   { href: "/admin/books", key: "adminBooks", match: (path) => path.startsWith("/admin/books"), icon: BookIcon },
   { href: "/admin/weekly", key: "weeklyPicks", match: (path) => path.startsWith("/admin/weekly"), icon: StarIcon },
   { href: "/admin/categories", key: "adminCategories", match: (path) => path.startsWith("/admin/categories"), icon: GridIcon },
   { href: "/admin/banners", key: "adminBanners", match: (path) => path.startsWith("/admin/banners"), icon: BannerIcon },
   { href: "/admin/telegram", key: "adminTelegram", match: (path) => path.startsWith("/admin/telegram"), icon: ChatIcon },
-  { href: "/admin/maintenance", key: "adminMaintenance", match: (path) => path.startsWith("/admin/maintenance"), icon: WrenchIcon },
 ]
 
 export function AdminShell({ children, requireAdmin = true, title, meta, action }) {
