@@ -74,11 +74,18 @@ export default function BookPage() {
           ↗
         </button>
       </div>
-      <Cover book={book} lang={lang} size="lg" />
-      <h1>{text.title}</h1>
-      <p className="byline">
-        {t(lang, "by")} {text.author}
-      </p>
+      <div className="detail-hero">
+        <Cover book={book} size="lg" />
+        <div className="detail-intro">
+          <h1>{text.title}</h1>
+          <p className="byline">
+            {t(lang, "by")} {text.author}
+          </p>
+          <button type="button" className="buy" onClick={() => setPayOpen(true)}>
+            {owned.includes(book.slug) ? t(lang, "owned") : t(lang, "buy")}
+          </button>
+        </div>
+      </div>
       {canRead ? (
         <>
           {notice ? <p className="voice-note">{notice}</p> : null}
@@ -105,9 +112,6 @@ export default function BookPage() {
           </div>
         </section>
       )}
-      <button type="button" className="buy" onClick={() => setPayOpen(true)}>
-        {owned.includes(book.slug) ? t(lang, "owned") : t(lang, "buy")}
-      </button>
       {payOpen ? (
         <PaymentModal
           lang={lang}

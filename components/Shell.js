@@ -18,14 +18,6 @@ const links = [
 export function Shell({ children }) {
   const pathname = usePathname()
   const { lang, setLang, user, profile } = useApp()
-  const showBrand =
-    pathname === "/" ||
-    pathname === "/categories" ||
-    pathname === "/profile" ||
-    pathname === "/login" ||
-    pathname === "/signup" ||
-    pathname === "/privacy" ||
-    pathname === "/terms"
   if (pathname.startsWith("/admin")) {
     return children
   }
@@ -33,40 +25,35 @@ export function Shell({ children }) {
   return (
     <div className="stage">
       <div className={`app${lang === "my" ? " lang-my" : ""}`}>
-        {showBrand ? (
-          <header className="topbar">
-            <div>
-              <p className="brand">Phat Hmat Tway</p>
-            </div>
-            {pathname !== "/" ? (
-              <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
-                <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
-                  EN
-                </button>
-                <button type="button" className={lang === "my" ? "on" : ""} onClick={() => setLang("my")}>
-                  MY
-                </button>
-              </div>
-            ) : null}
-          </header>
-        ) : null}
-
-        <main>{children}</main>
+        <header className="site-head">
+          <Link href="/" className="brand">
+            Phat Hmat Tway
+          </Link>
+          <nav className="tabbar">
+            {links.map((link) => {
+              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
+              const Icon = link.icon
+              return (
+                <Link key={link.href} href={link.href} className={active ? "active" : ""}>
+                  {link.href === "/profile" && user ? <Avatar profile={profile} user={user} size={22} /> : <Icon />}
+                  <span>{t(lang, link.key)}</span>
+                </Link>
+              )
+            })}
+          </nav>
+          <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
+            <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
+              EN
+            </button>
+            <button type="button" className={lang === "my" ? "on" : ""} onClick={() => setLang("my")}>
+              MY
+            </button>
+          </div>
+        </header>
 
         <InstallBanner />
 
-        <nav className="tabbar">
-          {links.map((link) => {
-            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
-            const Icon = link.icon
-            return (
-              <Link key={link.href} href={link.href} className={active ? "active" : ""}>
-                {link.href === "/profile" && user ? <Avatar profile={profile} user={user} size={22} /> : <Icon />}
-                <span>{t(lang, link.key)}</span>
-              </Link>
-            )
-          })}
-        </nav>
+        <main>{children}</main>
       </div>
     </div>
   )
