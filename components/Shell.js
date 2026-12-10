@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Avatar } from "@/components/Avatar"
+import { InstallBanner } from "@/components/InstallBanner"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 
@@ -51,6 +52,8 @@ export function Shell({ children }) {
         ) : null}
 
         <main>{children}</main>
+
+        <InstallBanner />
 
         <nav className="tabbar">
           {links.map((link) => {

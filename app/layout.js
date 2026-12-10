@@ -14,6 +14,20 @@ const myanmar = Noto_Sans_Myanmar({
 export const metadata = {
   title: "Phat Hmat Tway",
   description: "Read book summaries in English and Burmese, then buy the full book.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "Phat Hmat Tway",
+  appleWebApp: {
+    capable: true,
+    title: "Phat Hmat Tway",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+  },
 }
 
 export const viewport = {
