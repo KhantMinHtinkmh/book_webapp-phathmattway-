@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { completeEmailLink, safeNextPath } from "@/lib/auth"
+import { notifySignup } from "@/lib/notify-admin"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -26,11 +27,13 @@ function AuthCallback() {
     async function finish() {
       try {
         const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""))
+        const type = searchParams.get("type") || hash.get("type") || "email"
         await completeEmailLink({
           tokenHash: searchParams.get("token_hash") || hash.get("token_hash"),
-          type: searchParams.get("type") || hash.get("type") || "email",
+          type,
           code: searchParams.get("code"),
         })
+        if (type === "signup") await notifySignup()
         if (alive) router.replace(next)
       } catch (nextError) {
         if (alive) setError(nextError.message || t(lang, "otpError"))

@@ -11,6 +11,7 @@ import {
   slugFromTitle,
   updateAdminBook,
 } from "@/lib/admin"
+import { notifyCatalogChange } from "@/lib/notify-admin"
 import { t } from "@/lib/i18n"
 import { SummaryEditor } from "@/components/SummaryEditor"
 import { useApp } from "@/components/Providers"
@@ -38,6 +39,8 @@ export default function AdminBookEditPage() {
   const [categories, setCategories] = useState([])
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [savedPrice, setSavedPrice] = useState(25000)
+  const [savedPublished, setSavedPublished] = useState(true)
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
@@ -62,6 +65,8 @@ export default function AdminBookEditPage() {
           featured: Boolean(row.featured),
           published: Boolean(row.published),
         })
+        setSavedPrice(Number(row.price_mmk) || 25000)
+        setSavedPublished(Boolean(row.published))
       })
       .catch((next) => setError(next.message || t(lang, "catalogError")))
   }, [authReady, isAdmin, id, isNew, lang])
@@ -96,7 +101,14 @@ export default function AdminBookEditPage() {
         router.replace(`/admin/books/${created.id}`)
         return
       }
-      await updateAdminBook(id, payload())
+      const next = payload()
+      await updateAdminBook(id, next)
+      if (Number(next.price_mmk) !== Number(savedPrice)) {
+        await notifyCatalogChange({ kind: "price", title: next.title, from: savedPrice, to: next.price_mmk })
+      }
+      if (savedPublished && !next.published) {
+        await notifyCatalogChange({ kind: "unpublished", title: next.title })
+      }
       router.replace("/admin/books")
     } catch (next) {
       setError(next.message || t(lang, "authError"))

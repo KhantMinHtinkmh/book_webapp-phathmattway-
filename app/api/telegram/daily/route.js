@@ -52,11 +52,21 @@ export async function GET(request) {
     const { data: stats, error: statsError } = await db.rpc("daily_report_stats", { p_report_day: reportDay })
     if (statsError) throw statsError
 
+    const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Yangon", weekday: "short" }).format(
+      new Date(`${day}T12:00:00+06:30`),
+    )
+    const [{ data: drafts }, { data: weekly }] = await Promise.all([
+      db.rpc("telegram_catalog_drafts"),
+      db.rpc("telegram_weekly_count"),
+    ])
     const text = telegramCopy.daily({
       reportDay,
       visitors: stats?.visitors || 0,
       purchases: stats?.purchases || 0,
       signups: stats?.signups || 0,
+      drafts: drafts || 0,
+      weekly: weekly || 0,
+      sunday: weekday === "Sun",
     })
 
     const sent = await notifyAdmins(db, text)

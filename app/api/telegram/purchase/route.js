@@ -30,10 +30,11 @@ export async function POST(request) {
     if (inserted) {
       const email = token ? (await userClient.auth.getUser(token)).data.user?.email || "guest" : "guest"
       const amount = Number(book.price_mmk || 0).toLocaleString("en-US")
-      await notifyAdmins(
-        userClient,
-        telegramCopy.purchase({ title: book.title, amount, email }),
-      )
+      await notifyAdmins(userClient, telegramCopy.purchase({ title: book.title, amount, email }))
+      const { data: burst } = await userClient.rpc("recent_purchase_count", { p_minutes: 10 })
+      if (Number(burst) >= 5) {
+        await notifyAdmins(userClient, telegramCopy.burst(burst))
+      }
     }
     return NextResponse.json({ ok: true, notified: Boolean(inserted) })
   } catch (error) {

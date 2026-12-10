@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { OtpForm } from "@/components/OtpForm"
 import { maskEmail, readOtpPending, safeNextPath } from "@/lib/auth"
+import { notifySignup } from "@/lib/notify-admin"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -74,7 +75,10 @@ function VerifyForm() {
           displayName={pending.displayName}
           next={pending.next}
           sentAt={pending.sentAt}
-          onVerified={() => router.replace(pending.next)}
+          onVerified={async () => {
+            if (pending.mode === "signup") await notifySignup()
+            router.replace(pending.next)
+          }}
         />
         <p className="muted">
           <Link href={backHref}>{t(lang, "otpChangeEmail")}</Link>
