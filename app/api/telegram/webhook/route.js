@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { createServiceClient, createUserClient } from "@/lib/supabase-admin"
+import { createUserClient } from "@/lib/supabase-admin"
 import { parseAdminCommand, telegramCopy } from "@/lib/telegram-copy"
 import {
   answerTelegramCallback,
@@ -110,48 +110,36 @@ async function handleCallback(query) {
 
   const approve = match[1] === "ok"
   const claimId = match[2]
-  const service = createServiceClient()
-  if (!service) {
-    await answerTelegramCallback(query.id, "Server key missing")
+  const { data: result, error } = await db.rpc("review_payment_claim", {
+    p_claim_id: claimId,
+    p_approve: approve,
+    p_chat_id: chatId,
+  })
+  if (error) {
+    await answerTelegramCallback(query.id, error.message || "Review failed")
     return
   }
-
-  const { data: claim } = await service.from("payment_claims").select("*").eq("id", claimId).maybeSingle()
-  if (!claim) {
+  const status = result?.status
+  if (status === "forbidden") {
+    await answerTelegramCallback(query.id, telegramCopy.notAdminButton)
+    return
+  }
+  if (status === "missing") {
     await answerTelegramCallback(query.id, telegramCopy.paymentMissing)
     return
   }
-  if (claim.status !== "pending") {
+  if (status === "already") {
     await answerTelegramCallback(query.id, telegramCopy.paymentAlready)
     return
   }
 
-  if (approve) {
-    const { error: buyError } = await service.from("book_purchases").insert({
-      book_id: claim.book_id,
-      book_slug: claim.book_slug,
-      book_title: claim.book_title,
-      price_mmk: claim.price_mmk,
-      user_id: claim.user_id,
-    })
-    if (buyError && buyError.code !== "23505") throw buyError
-    await service
-      .from("payment_claims")
-      .update({ status: "approved", reviewed_at: new Date().toISOString() })
-      .eq("id", claimId)
-      .eq("status", "pending")
-  } else {
-    await service
-      .from("payment_claims")
-      .update({ status: "declined", reviewed_at: new Date().toISOString() })
-      .eq("id", claimId)
-      .eq("status", "pending")
-  }
-
-  const caption = approve
-    ? telegramCopy.paymentApproved({ title: claim.book_title, email: claim.buyer_email })
-    : telegramCopy.paymentDeclined({ title: claim.book_title, email: claim.buyer_email })
-  await answerTelegramCallback(query.id, approve ? "Approved" : "Declined")
+  const title = result?.title || ""
+  const email = result?.email || ""
+  const caption =
+    status === "approved"
+      ? telegramCopy.paymentApproved({ title, email })
+      : telegramCopy.paymentDeclined({ title, email })
+  await answerTelegramCallback(query.id, status === "approved" ? "Approved" : "Declined")
   if (query.message?.message_id) {
     await editTelegramCaption(chatId, query.message.message_id, caption).catch(() => {})
   }
