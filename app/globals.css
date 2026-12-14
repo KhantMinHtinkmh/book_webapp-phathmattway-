@@ -227,7 +227,7 @@ button { cursor: pointer; }
   -webkit-overflow-scrolling: touch;
 }
 .rail-row::-webkit-scrollbar { height: 0; }
-.book-card { scroll-snap-align: start; }
+.book-card { scroll-snap-align: start; position: relative; }
 @media (hover: hover) and (pointer: fine) {
   .book-card { transition: transform 0.16s ease, filter 0.16s ease; }
   .book-card:hover { transform: translateY(-6px); filter: brightness(1.06); }
@@ -844,6 +844,89 @@ button { cursor: pointer; }
   background: none;
   color: var(--ghost);
   padding: 8px;
+}
+.pay-kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pay-accounts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  text-align: left;
+}
+.pay-account {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  border: 1px solid var(--line);
+}
+.pay-account span {
+  grid-column: 1;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pay-account strong {
+  grid-column: 1;
+  letter-spacing: 0.02em;
+}
+.pay-account button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pay-name {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.pay-wait {
+  padding-top: 12px;
+}
+.pay-pulse {
+  width: 54px;
+  height: 54px;
+  margin: 8px auto 16px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: pay-spin 0.9s linear infinite;
+}
+@keyframes pay-spin {
+  to { transform: rotate(360deg); }
+}
+.pay-paid.is-ok {
+  display: inline-flex;
+  justify-content: center;
+  text-decoration: none;
+}
+.book-card.is-pending {
+  outline: 1px dashed var(--buy-border);
+  outline-offset: 2px;
+}
+.pending-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  background: #b45309;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
 }
 
 .admin-desk {

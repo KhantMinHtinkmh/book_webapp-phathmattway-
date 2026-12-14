@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar"
 import { InstallBanner } from "@/components/InstallBanner"
 import { t } from "@/lib/i18n"
 import { FEATURES, featureForPath, isFeatureBlocked } from "@/lib/maintenance"
+import { ApprovalPopup } from "./ApprovalPopup"
 import { MaintenanceScreen } from "./MaintenanceScreen"
 import { useApp } from "./Providers"
 
@@ -60,6 +61,7 @@ export function Shell({ children }) {
         <InstallBanner />
 
         <main>{blocked ? <MaintenanceScreen lang={lang} featureKey={featureKey} /> : children}</main>
+        <ApprovalPopup />
       </div>
     </div>
   )

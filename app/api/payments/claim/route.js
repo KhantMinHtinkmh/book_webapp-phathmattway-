@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { createServiceClient, createUserClient, readAccessToken } from "@/lib/supabase-admin"
+import { createUserClient, readAccessToken } from "@/lib/supabase-admin"
 import { telegramCopy } from "@/lib/telegram-copy"
 import { connectTelegramWebhook, notifyAdminsPhoto } from "@/lib/telegram"
 
@@ -14,7 +14,19 @@ export async function GET(request) {
     if (!auth?.user) return NextResponse.json({ error: "Sign in required" }, { status: 401 })
 
     const slug = String(new URL(request.url).searchParams.get("slug") || "").trim()
-    if (!slug) return NextResponse.json({ error: "Missing book" }, { status: 400 })
+    if (!slug) {
+      const [{ data: claims }, { data: purchases }] = await Promise.all([
+        client
+          .from("payment_claims")
+          .select("book_slug, book_title, status, created_at")
+          .order("created_at", { ascending: false }),
+        client.from("book_purchases").select("book_slug").eq("user_id", auth.user.id),
+      ])
+      return NextResponse.json({
+        claims: claims || [],
+        purchases: (purchases || []).map((row) => row.book_slug),
+      })
+    }
 
     const { data: purchase } = await client
       .from("book_purchases")

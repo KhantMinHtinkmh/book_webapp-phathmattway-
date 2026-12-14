@@ -14,7 +14,7 @@ import { isFeatureBlocked } from "@/lib/maintenance"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, ownBook, books, ready, ensureBook, user, authReady, maintenance } = useApp()
+  const { lang, owned, pending, ownBook, books, ready, ensureBook, user, authReady, maintenance } = useApp()
   const checkoutBlocked = isFeatureBlocked(maintenance, "checkout")
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
@@ -84,7 +84,11 @@ export default function BookPage() {
             {t(lang, "by")} {text.author}
           </p>
           <button type="button" className="buy" onClick={() => setPayOpen(true)}>
-            {owned.includes(book.slug) ? t(lang, "owned") : t(lang, "buy")}
+            {owned.includes(book.slug)
+              ? t(lang, "owned")
+              : pending.some((item) => item.slug === book.slug)
+                ? t(lang, "pendingChip")
+                : t(lang, "buy")}
           </button>
         </div>
       </div>

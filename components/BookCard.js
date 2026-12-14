@@ -6,13 +6,14 @@ import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 import { Cover } from "./Cover"
 
-export function BookCard({ book, compact = false }) {
+export function BookCard({ book, compact = false, pending = false }) {
   const { lang } = useApp()
   const text = book[lang]
   const title = compact ? shortText(text.title, 4) : text.title
   const author = compact ? shortText(text.author, 3) : text.author
   return (
-    <Link href={`/book/${book.slug}`} className={`book-card${compact ? " book-card-compact" : ""}`}>
+    <Link href={`/book/${book.slug}`} className={`book-card${compact ? " book-card-compact" : ""}${pending ? " is-pending" : ""}`}>
+      {pending ? <span className="pending-chip">{t(lang, "pendingChip")}</span> : null}
       <Cover book={book} lang={lang} />
       <strong>{title}</strong>
       <span>

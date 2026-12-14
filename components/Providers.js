@@ -12,6 +12,7 @@ const LANG_KEY = "phm-lang"
 const THEME_KEY = "phm-theme"
 const LIBRARY_KEY = "phm-library"
 const OWNED_KEY = "phm-owned"
+const PENDING_KEY = "phm-pending"
 
 function readList(key) {
   try {
@@ -22,11 +23,31 @@ function readList(key) {
   }
 }
 
+function readPending() {
+  try {
+    const value = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]")
+    if (!Array.isArray(value)) return []
+    return value
+      .map((item) => (typeof item === "string" ? { slug: item, title: item } : item))
+      .filter((item) => item?.slug)
+  } catch {
+    return []
+  }
+}
+
+function writePending(next) {
+  localStorage.setItem(PENDING_KEY, JSON.stringify(next))
+  return next
+}
+
 export function Providers({ children }) {
   const [lang, setLangState] = useState("en")
   const [theme, setThemeState] = useState("dark")
   const [library, setLibrary] = useState([])
   const [owned, setOwned] = useState([])
+  const [pending, setPending] = useState([])
+  const [approval, setApproval] = useState(null)
+  const pendingRef = useRef([])
   const [ready, setReady] = useState(false)
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
@@ -46,6 +67,7 @@ export function Providers({ children }) {
     if (storedTheme === "light" || storedTheme === "dark") setThemeState(storedTheme)
     setLibrary(readList(LIBRARY_KEY))
     setOwned(readList(OWNED_KEY))
+    setPending(readPending())
     let visitorKey = localStorage.getItem("phm-vid")
     if (!visitorKey) {
       visitorKey = crypto.randomUUID().replace(/-/g, "").slice(0, 32)
@@ -101,6 +123,9 @@ export function Providers({ children }) {
       setAuthReady(true)
       refreshMaintenance(nextUser)
       if (!nextUser) {
+        setPending(writePending([]))
+        pendingRef.current = []
+        setApproval(null)
         setProfile(null)
         setBooks((list) =>
           list.map((book) => ({
@@ -121,9 +146,92 @@ export function Providers({ children }) {
     }
   }, [])
 
+  const ensureBook = useCallback(async (slug, { withSummary = false } = {}) => {
+    const current = booksRef.current.find((book) => book.slug === slug)
+    if (withSummary && current?.en?.summary?.length) return current
+    if (!withSummary && current) return current
+    const full = await loadBook(slug, { withSummary })
+    if (!full) return current || null
+    setBooks((list) => {
+      const index = list.findIndex((book) => book.slug === slug)
+      if (index === -1) return [...list, full]
+      const next = list.slice()
+      next[index] = full
+      return next
+    })
+    return full
+  }, [])
+
+  const ownBook = useCallback((slug) => {
+    setOwned((current) => {
+      const next = current.includes(slug) ? current : [slug, ...current]
+      localStorage.setItem(OWNED_KEY, JSON.stringify(next))
+      return next
+    })
+    setLibrary((current) => {
+      if (current.includes(slug)) return current
+      const next = [slug, ...current]
+      localStorage.setItem(LIBRARY_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+
+  useEffect(() => {
+    pendingRef.current = pending
+  }, [pending])
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme)
   }, [theme])
+
+  useEffect(() => {
+    if (!user) return undefined
+    let ignore = false
+
+    async function syncClaims() {
+      const { data } = await supabase.auth.getSession()
+      const token = data.session?.access_token
+      if (!token) return
+      const response = await fetch("/api/payments/claim", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const body = await response.json().catch(() => ({}))
+      if (ignore || !response.ok) return
+
+      const purchased = new Set(body.purchases || [])
+      const latest = new Map()
+      for (const row of body.claims || []) {
+        if (!latest.has(row.book_slug)) latest.set(row.book_slug, row)
+      }
+
+      const waiting = []
+      for (const row of latest.values()) {
+        if (row.status === "pending" && !purchased.has(row.book_slug)) {
+          waiting.push({ slug: row.book_slug, title: row.book_title || row.book_slug })
+        }
+      }
+
+      for (const item of pendingRef.current) {
+        if (purchased.has(item.slug) || latest.get(item.slug)?.status === "approved") {
+          ownBook(item.slug)
+          ensureBook(item.slug, { withSummary: true }).catch(() => {})
+          setApproval({ slug: item.slug, title: item.title })
+        }
+      }
+
+      pendingRef.current = waiting
+      setPending(writePending(waiting))
+    }
+
+    syncClaims().catch(() => {})
+    const timer = setInterval(() => {
+      if (pendingRef.current.length) syncClaims().catch(() => {})
+    }, 4000)
+    return () => {
+      ignore = true
+      clearInterval(timer)
+    }
+  }, [user, ensureBook, ownBook])
 
   function setLang(next) {
     setLangState(next)
@@ -146,35 +254,23 @@ export function Providers({ children }) {
     })
   }
 
-  function ownBook(slug) {
-    setOwned((current) => {
-      const next = current.includes(slug) ? current : [slug, ...current]
-      localStorage.setItem(OWNED_KEY, JSON.stringify(next))
-      return next
-    })
-    setLibrary((current) => {
-      if (current.includes(slug)) return current
-      const next = [slug, ...current]
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(next))
-      return next
+  function markPending(slug, title) {
+    setPending((current) => {
+      const next = [{ slug, title: title || slug }, ...current.filter((item) => item.slug !== slug)]
+      pendingRef.current = next
+      return writePending(next)
     })
   }
 
-  const ensureBook = useCallback(async (slug, { withSummary = false } = {}) => {
-    const current = booksRef.current.find((book) => book.slug === slug)
-    if (withSummary && current?.en?.summary?.length) return current
-    if (!withSummary && current) return current
-    const full = await loadBook(slug, { withSummary })
-    if (!full) return current || null
-    setBooks((list) => {
-      const index = list.findIndex((book) => book.slug === slug)
-      if (index === -1) return [...list, full]
-      const next = list.slice()
-      next[index] = full
-      return next
-    })
-    return full
-  }, [])
+  function dismissApproval() {
+    setApproval(null)
+  }
+
+  function claimStatus(slug) {
+    if (owned.includes(slug)) return "approved"
+    if (pending.some((item) => item.slug === slug)) return "pending"
+    return "none"
+  }
 
   const value = useMemo(
     () => ({
@@ -185,8 +281,13 @@ export function Providers({ children }) {
       ready,
       library,
       owned,
+      pending,
+      approval,
       toggleSaved,
       ownBook,
+      markPending,
+      dismissApproval,
+      claimStatus,
       categories,
       books,
       banners,
@@ -200,7 +301,25 @@ export function Providers({ children }) {
       maintenance,
       refreshMaintenance: () => loadMaintenanceStatus(user?.id).then(setMaintenance),
     }),
-    [lang, theme, ready, library, owned, categories, books, banners, catalogError, user, profile, authReady, maintenance]
+    [
+      lang,
+      theme,
+      ready,
+      library,
+      owned,
+      pending,
+      approval,
+      categories,
+      books,
+      banners,
+      catalogError,
+      ensureBook,
+      ownBook,
+      user,
+      profile,
+      authReady,
+      maintenance,
+    ]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

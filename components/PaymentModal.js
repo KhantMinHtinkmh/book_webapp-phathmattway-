@@ -6,20 +6,17 @@ import { downloadPurchasedBook, formatKs } from "@/lib/download-book"
 import { PAYEE } from "@/lib/payment-info"
 import { t } from "@/lib/i18n"
 import { supabase } from "@/src/lib/supabase"
+import { useApp } from "./Providers"
 
 export function PaymentModal({ lang, book, purchased = false, user, onClose, onApproved }) {
+  const { claimStatus, markPending } = useApp()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState("")
-  const [status, setStatus] = useState(purchased ? "approved" : "none")
-  const statusRef = useRef(status)
   const inputRef = useRef(null)
-  statusRef.current = status
-
-  useEffect(() => {
-    if (purchased) setStatus("approved")
-  }, [purchased])
+  const waiting = claimStatus(book.slug) === "pending"
+  const approved = purchased || claimStatus(book.slug) === "approved"
 
   useEffect(() => {
     if (!file) {
@@ -31,174 +28,136 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
     return () => URL.revokeObjectURL(url)
   }, [file])
 
-  useEffect(() => {
-    if (!user || purchased) return undefined
-    let ignore = false
-    async function load() {
-      const { data } = await supabase.auth.getSession()
-      const token = data.session?.access_token
-      if (!token) return
-      const response = await fetch(`/api/payments/claim?slug=${encodeURIComponent(book.slug)}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const body = await response.json().catch(() => ({}))
-      if (ignore) return
-      if (body.purchased || body.status === "approved") {
-        if (statusRef.current !== "approved") {
-          setStatus("approved")
-          const latest = await onApproved?.()
-          downloadPurchasedBook(latest || book, lang)
-        }
-      } else if (body.status === "pending" || body.status === "declined") {
-        setStatus(body.status)
-      }
-    }
-    load().catch(() => {})
-    const timer = setInterval(() => {
-      if (statusRef.current === "pending") load().catch(() => {})
-    }, 4000)
-    return () => {
-      ignore = true
-      clearInterval(timer)
-    }
-  }, [user, purchased, book.slug, book, lang, onApproved])
-
-  function pick(next) {
-    if (!next || !next.type.startsWith("image/")) {
+  async function submit() {
+    if (!file) {
       setError(t(lang, "payNeedImage"))
       return
     }
-    setError("")
-    setFile(next)
-  }
-
-  async function submit() {
-    if (busy || !file || !user) return
     setBusy(true)
     setError("")
     try {
       const { data } = await supabase.auth.getSession()
       const token = data.session?.access_token
-      const form = new FormData()
-      form.append("slug", book.slug)
-      form.append("receipt", file)
+      if (!token) throw new Error(t(lang, "signIn"))
+      const body = new FormData()
+      body.set("slug", book.slug)
+      body.set("title", book[lang].title)
+      body.set("amount", String(book.priceKs))
+      body.set("receipt", file)
       const response = await fetch("/api/payments/claim", {
         method: "POST",
-        headers: { Authorization: token ? `Bearer ${token}` : "" },
-        body: form,
+        headers: { Authorization: `Bearer ${token}` },
+        body,
       })
-      const body = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(body.error || t(lang, "paySendFailed"))
-      if (body.purchased) {
-        setStatus("approved")
-        const latest = await onApproved?.()
-        downloadPurchasedBook(latest || book, lang)
-      } else setStatus(body.status || "pending")
-    } catch (next) {
-      setError(next.message || t(lang, "paySendFailed"))
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || t(lang, "paySendFailed"))
+      markPending(book.slug, book[lang].title)
+    } catch (err) {
+      setError(err.message)
     } finally {
       setBusy(false)
     }
   }
 
-  const waiting = status === "pending"
-  const declined = status === "declined"
-  const done = status === "approved"
-
   return (
-    <div className="pay-overlay" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div className="pay-overlay">
       <button type="button" className="pay-backdrop" onClick={onClose} aria-label={t(lang, "cancel")} />
-      <div className={`pay-card${done ? " is-success" : ""}`}>
+      <div className="pay-card">
         <button type="button" className="pay-close" onClick={onClose} aria-label={t(lang, "cancel")}>
           ×
         </button>
-        {done ? (
-          <>
-            <span className="pay-check" aria-hidden="true">
-              ✓
-            </span>
-            <h2 id="pay-title">{t(lang, "purchaseSuccess")}</h2>
-            <p className="pay-sub">{t(lang, "purchaseSuccessHint")}</p>
-            <p className="pay-amount">{formatKs(book.price)}</p>
-            <button type="button" className="pay-paid is-ok" onClick={onClose}>
-              {t(lang, "done")}
-            </button>
-          </>
+        {approved ? (
+          <Approved lang={lang} book={book} user={user} onApproved={onApproved} />
         ) : waiting ? (
-          <>
-            <h2 id="pay-title">{t(lang, "payWaitingTitle")}</h2>
-            <p className="pay-sub">{t(lang, "payWaitingBody")}</p>
-            <p className="pay-amount">{formatKs(book.price)}</p>
-            <button type="button" className="pay-cancel" onClick={onClose}>
-              {t(lang, "done")}
-            </button>
-          </>
-        ) : !user ? (
-          <>
-            <h2 id="pay-title">{t(lang, "payment")}</h2>
-            <p className="pay-sub">{t(lang, "payNeedLogin")}</p>
-            <Link href={`/login?next=${encodeURIComponent(`/book/${book.slug}`)}`} className="pay-paid">
-              {t(lang, "logIn")}
-            </Link>
-            <button type="button" className="pay-cancel" onClick={onClose}>
-              {t(lang, "cancel")}
-            </button>
-          </>
+          <Waiting lang={lang} book={book} onClose={onClose} />
         ) : (
           <>
-            <h2 id="pay-title">{t(lang, "payment")}</h2>
-            <p className="pay-sub">{t(lang, "paymentSub")}</p>
-            <dl className="pay-info">
-              <div>
-                <dt>{t(lang, "payName")}</dt>
-                <dd>{PAYEE.name}</dd>
-              </div>
-              <div>
-                <dt>KPay</dt>
-                <dd>{PAYEE.kpay}</dd>
-              </div>
-              <div>
-                <dt>KBZ Pay</dt>
-                <dd>{PAYEE.kbzpay}</dd>
-              </div>
-            </dl>
-            <p className="pay-amount">{formatKs(book.price)}</p>
-            {declined ? <p className="pay-error">{t(lang, "payDeclined")}</p> : null}
-            <label
-              className="pay-drop"
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault()
-                pick(event.dataTransfer.files?.[0])
-              }}
-            >
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(event) => pick(event.target.files?.[0])}
-              />
-              {preview ? (
-                <img src={preview} alt="" />
-              ) : (
-                <span>
-                  {t(lang, "payDrop")}
-                  <em>{t(lang, "payDropHint")}</em>
-                </span>
-              )}
-            </label>
+            <p className="pay-kicker">{t(lang, "payment")}</p>
+            <h2>{book[lang].title}</h2>
+            <p className="pay-amount">{formatKs(book.priceKs)}</p>
+            <p className="pay-hint">{t(lang, "payCopy")}</p>
+            <div className="pay-accounts">
+              <Account lang={lang} label={t(lang, "payKpay")} phone={PAYEE.kpay} />
+              <Account lang={lang} label={t(lang, "payKbz")} phone={PAYEE.kbz} />
+            </div>
+            <p className="pay-name">
+              {t(lang, "payName")} <strong>{PAYEE.name}</strong>
+            </p>
+            <button type="button" className="pay-drop" onClick={() => inputRef.current?.click()}>
+              {preview ? <img src={preview} alt="" /> : <span>{t(lang, "payDrop")}</span>}
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic"
+              hidden
+              onChange={(event) => setFile(event.target.files?.[0] || null)}
+            />
             {error ? <p className="pay-error">{error}</p> : null}
-            <p className="pay-hint">{t(lang, "paymentAfter")}</p>
-            <button type="button" className="pay-paid" onClick={submit} disabled={busy || !file}>
+            <button type="button" className="pay-paid" disabled={busy} onClick={submit}>
               {busy ? t(lang, "pleaseWait") : t(lang, "iHavePaid")}
             </button>
-            <button type="button" className="pay-cancel" onClick={onClose}>
-              {t(lang, "cancel")}
-            </button>
+            <p className="pay-hint">
+              {t(lang, "legalLead")} <Link href="/terms">{t(lang, "termsOfService")}</Link>
+            </p>
           </>
         )}
       </div>
+    </div>
+  )
+}
+
+function Waiting({ lang, book, onClose }) {
+  return (
+    <div className="pay-wait">
+      <div className="pay-pulse" aria-hidden="true" />
+      <h2>{t(lang, "payWaitingTitle")}</h2>
+      <p>{t(lang, "payWaitingBody")}</p>
+      <p className="muted">{book[lang].title}</p>
+      <p className="muted">{t(lang, "payWaitingBg")}</p>
+      <button type="button" className="pay-cancel" onClick={onClose}>
+        {t(lang, "done")}
+      </button>
+    </div>
+  )
+}
+
+function Approved({ lang, book, user, onApproved }) {
+  const [busy, setBusy] = useState(false)
+  async function grab() {
+    setBusy(true)
+    try {
+      const next = (await onApproved?.()) || book
+      await downloadPurchasedBook(next, lang, user)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="pay-wait">
+      <h2>{t(lang, "payApprovedTitle")}</h2>
+      <p>{t(lang, "payApprovedBody")}</p>
+      <button type="button" className="pay-paid is-ok" disabled={busy} onClick={grab}>
+        {busy ? t(lang, "pleaseWait") : t(lang, "download")}
+      </button>
+    </div>
+  )
+}
+
+function Account({ lang, label, phone }) {
+  const [copied, setCopied] = useState(false)
+  async function copy() {
+    await navigator.clipboard.writeText(phone)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+  return (
+    <div className="pay-account">
+      <span>{label}</span>
+      <strong>{phone}</strong>
+      <button type="button" onClick={copy}>
+        {copied ? t(lang, "copied") : t(lang, "copy")}
+      </button>
     </div>
   )
 }
