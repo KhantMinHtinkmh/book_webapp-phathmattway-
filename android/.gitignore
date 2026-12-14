@@ -1,0 +1,11 @@
+.gradle/
+local.properties
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+.idea/
+*.iml
+app/src/main/assets/nara/
+__pycache__/
