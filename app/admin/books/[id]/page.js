@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
@@ -143,7 +144,7 @@ export default function AdminBookEditPage() {
         </label>
         <label>
           {t(lang, "adminCategories")}
-          <select value={form.category_id} onChange={(event) => setField("category_id", event.target.value)} required>
+          <select value={form.category_id} onChange={(event) => setField("category_id", event.target.value)}>
             <option value="">{t(lang, "adminCategories")}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -152,6 +153,9 @@ export default function AdminBookEditPage() {
             ))}
           </select>
         </label>
+        <p className="admin-copy">
+          <Link href="/admin/categories">{t(lang, "adminCategoryLink")}</Link>
+        </p>
         <label>
           {t(lang, "minutes")}
           <input type="number" min="1" value={form.read_time} onChange={(event) => setField("read_time", event.target.value)} />

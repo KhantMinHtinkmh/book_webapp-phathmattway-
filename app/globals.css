@@ -1188,6 +1188,43 @@ button { cursor: pointer; }
 }
 .admin-form textarea, .summary-editor textarea { min-height: 280px; resize: vertical; }
 .admin-table-wrap { overflow-x: auto; margin-top: 16px; }
+.admin-copy {
+  margin: 0 0 16px;
+  color: #8ea0c8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.admin-copy a { color: #93c5fd; }
+.admin-empty { color: #8ea0c8; }
+.admin-inline-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.admin-inline-form .admin-primary { height: 46px; }
+.admin-cat-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.admin-cat-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.admin-cat-list input {
+  width: 100%;
+  background: #101b33;
+  border: 1px solid rgba(90, 140, 255, 0.22);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #e8eefc;
+  font: inherit;
+}
 .admin-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 14px; }
 .admin-table th { color: #8ea0c8; text-align: left; padding: 0 10px; }
 .admin-table td {
