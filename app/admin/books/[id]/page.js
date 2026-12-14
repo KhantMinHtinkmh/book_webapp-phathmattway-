@@ -76,10 +76,11 @@ export default function AdminBookEditPage() {
   }
 
   function payload() {
+    const title = form.title.trim()
     return {
-      slug: form.slug || slugFromTitle(form.title),
-      title: form.title.trim(),
-      subtitle: form.subtitle.trim(),
+      slug: isNew ? slugFromTitle(title) : form.slug || slugFromTitle(title),
+      title,
+      subtitle: "",
       author: form.author.trim(),
       category_id: form.category_id ? Number(form.category_id) : null,
       description: form.description,
@@ -134,26 +135,7 @@ export default function AdminBookEditPage() {
       <form className="admin-form" onSubmit={save}>
         <label>
           {t(lang, "adminTitle")}
-          <input
-            value={form.title}
-            onChange={(event) => {
-              const title = event.target.value
-              setForm((current) => ({
-                ...current,
-                title,
-                slug: isNew && !current.slug ? slugFromTitle(title) : current.slug,
-              }))
-            }}
-            required
-          />
-        </label>
-        <label>
-          Slug
-          <input value={form.slug} onChange={(event) => setField("slug", event.target.value)} required />
-        </label>
-        <label>
-          {t(lang, "adminSubtitle")}
-          <input value={form.subtitle} onChange={(event) => setField("subtitle", event.target.value)} />
+          <input value={form.title} onChange={(event) => setField("title", event.target.value)} required />
         </label>
         <label>
           {t(lang, "adminAuthor")}
