@@ -15,7 +15,7 @@ import { isFeatureBlocked } from "@/lib/maintenance"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, pending, ownBook, books, ready, ensureBook, user, authReady, maintenance } = useApp()
+  const { lang, owned, pending, ownBook, books, ready, ensureBook, rememberBook, user, authReady, maintenance } = useApp()
   const checkoutBlocked = isFeatureBlocked(maintenance, "checkout")
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
@@ -27,10 +27,11 @@ export default function BookPage() {
     ensureBook(slug, { withSummary: Boolean(user) }).then((next) => {
       if (current) setBook(next)
     })
+    rememberBook(slug)
     return () => {
       current = false
     }
-  }, [slug, ensureBook, user, authReady])
+  }, [slug, ensureBook, rememberBook, user, authReady])
 
   if ((!ready && !book) || !authReady) {
     return (
