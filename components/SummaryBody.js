@@ -16,7 +16,9 @@ function InlineNodes({ parts }) {
 }
 
 function Inline({ text }) {
-  return <InlineNodes parts={parseInlineParts(text)} />
+  const source = String(text || "")
+  if (!/(\*\*|~~|\+\+|\{[chs]:)/.test(source)) return source
+  return <InlineNodes parts={parseInlineParts(source)} />
 }
 
 function aligned(styleAlign) {

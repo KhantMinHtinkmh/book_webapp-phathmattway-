@@ -1,13 +1,18 @@
-import { Literata, Manrope, Noto_Sans_Myanmar } from "next/font/google"
+import { Literata, Manrope, Noto_Sans_Myanmar, Padauk } from "next/font/google"
 import { Providers } from "@/components/Providers"
 import { Shell } from "@/components/Shell"
 import "./globals.css"
 
 const ui = Manrope({ subsets: ["latin"], variable: "--font-ui" })
 const read = Literata({ subsets: ["latin"], variable: "--font-read" })
-const myanmar = Noto_Sans_Myanmar({
+const myanmarUi = Noto_Sans_Myanmar({
   subsets: ["myanmar"],
   weight: ["400", "600", "700"],
+  variable: "--font-my-ui",
+})
+const myanmar = Padauk({
+  subsets: ["myanmar"],
+  weight: ["400", "700"],
   variable: "--font-my",
 })
 
@@ -39,7 +44,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${ui.variable} ${read.variable} ${myanmar.variable}`}>
+    <html lang="en" className={`${ui.variable} ${read.variable} ${myanmar.variable} ${myanmarUi.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

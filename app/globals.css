@@ -63,7 +63,7 @@ body {
   min-height: 100dvh;
   background: var(--page-bg);
   color: var(--text);
-  font-family: var(--font-ui), var(--font-my), sans-serif;
+  font-family: var(--font-ui), var(--font-my), var(--font-my-ui), sans-serif;
   overflow-x: hidden;
 }
 img, video { max-width: 100%; height: auto; }
@@ -93,7 +93,7 @@ button { cursor: pointer; }
   position: relative;
 }
 
-.lang-my { font-family: var(--font-my), var(--font-ui), sans-serif; }
+.lang-my { font-family: var(--font-my), var(--font-my-ui), var(--font-ui), sans-serif; }
 
 .site-head,
 .topbar {
@@ -374,9 +374,12 @@ button { cursor: pointer; }
 .summary-gate p { margin: 0 0 16px; }
 .summary {
   margin-top: 26px;
-  font-family: var(--font-read), var(--font-my), serif;
+  font-family: var(--font-my), var(--font-read), var(--font-ui), sans-serif;
   font-size: 18px;
-  line-height: 1.65;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
 }
 .lang-my .summary { font-family: var(--font-my), var(--font-read), sans-serif; }
 .summary p,
@@ -387,6 +390,8 @@ button { cursor: pointer; }
   border-radius: 16px;
   background: var(--summary-block);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  font-family: inherit;
+  word-break: keep-all;
 }
 .summary ul,
 .summary ol {
