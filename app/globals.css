@@ -1186,7 +1186,11 @@ button { cursor: pointer; }
   color: #e8eefc;
   font: inherit;
 }
-.admin-form textarea, .summary-editor textarea { min-height: 280px; resize: vertical; }
+.admin-form textarea, .summary-editor textarea {
+  min-height: 280px;
+  resize: vertical;
+  font-family: var(--font-ui), var(--font-my), sans-serif;
+}
 .admin-table-wrap { overflow-x: auto; margin-top: 16px; }
 .admin-copy {
   margin: 0 0 16px;
