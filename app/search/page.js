@@ -4,12 +4,13 @@ import { useMemo, useState } from "react"
 import { t } from "@/lib/i18n"
 import { BookCard } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
+import { toUnicode } from "@/lib/myanmar"
 
 export default function SearchPage() {
   const { lang, books, ready } = useApp()
   const [query, setQuery] = useState("")
   const results = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = toUnicode(query).trim().toLowerCase()
     if (!needle) return books
     return books.filter((book) => {
       const haystack = [book.en.title, book.en.author, book.my.title, book.my.author].join(" ").toLowerCase()
@@ -23,7 +24,7 @@ export default function SearchPage() {
       <input
         className="search-input"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => setQuery(toUnicode(event.target.value))}
         placeholder={t(lang, "searchPlaceholder")}
         aria-label={t(lang, "search")}
       />

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
 import { loadAdminBooks, updateAdminBook } from "@/lib/admin"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
 export default function AdminWeeklyPage() {
@@ -21,7 +22,7 @@ export default function AdminWeeklyPage() {
   }, [authReady, isAdmin, lang])
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = toUnicode(query).trim().toLowerCase()
     const list = books.filter((book) => {
       if (!needle) return true
       return `${book.title} ${book.author} ${book.slug}`.toLowerCase().includes(needle)

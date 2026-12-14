@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar"
 import { InstallPanel } from "@/components/InstallPanel"
 import { signOutUser, updateProfile, uploadAvatar } from "@/lib/auth"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
 export default function ProfilePage() {
@@ -95,7 +96,7 @@ export default function ProfilePage() {
             {t(lang, "displayName")}
             <input
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => setName(toUnicode(event.target.value))}
               placeholder={displayName}
             />
           </label>

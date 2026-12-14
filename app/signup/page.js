@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { readOtpPending, safeNextPath, sendSignupOtp } from "@/lib/auth"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { AuthLegal } from "@/components/AuthLegal"
 import { useApp } from "@/components/Providers"
 
@@ -55,7 +56,7 @@ function SignupForm() {
         <form className="auth-form" onSubmit={submit}>
           <label>
             {t(lang, "displayName")}
-            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required />
+            <input value={displayName} onChange={(event) => setDisplayName(toUnicode(event.target.value))} required />
           </label>
           <label>
             {t(lang, "email")}

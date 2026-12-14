@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import { applySummaryFormat, SUMMARY_COLORS, SUMMARY_SIZES } from "@/lib/summary"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 
 export function SummaryEditor({ lang, value, onChange }) {
   const areaRef = useRef(null)
@@ -123,7 +124,16 @@ export function SummaryEditor({ lang, value, onChange }) {
         ref={areaRef}
         rows={16}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(toUnicode(event.target.value))}
+        onPaste={(event) => {
+          const pasted = event.clipboardData?.getData("text")
+          if (!pasted) return
+          event.preventDefault()
+          const area = areaRef.current
+          const start = area?.selectionStart ?? value.length
+          const end = area?.selectionEnd ?? value.length
+          onChange(toUnicode(`${value.slice(0, start)}${pasted}${value.slice(end)}`))
+        }}
       />
     </div>
   )

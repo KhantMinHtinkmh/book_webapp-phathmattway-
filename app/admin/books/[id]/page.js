@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin"
 import { notifyCatalogChange } from "@/lib/notify-admin"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { SummaryEditor } from "@/components/SummaryEditor"
 import { useApp } from "@/components/Providers"
 
@@ -55,12 +56,12 @@ export default function AdminBookEditPage() {
         }
         setForm({
           slug: row.slug || "",
-          title: row.title || "",
-          subtitle: row.subtitle || "",
-          author: row.author || "",
+          title: toUnicode(row.title || ""),
+          subtitle: toUnicode(row.subtitle || ""),
+          author: toUnicode(row.author || ""),
           category_id: row.category_id || "",
-          description: row.description || "",
-          summary: row.summary || "",
+          description: toUnicode(row.description || ""),
+          summary: toUnicode(row.summary || ""),
           read_time: row.read_time || 15,
           price_mmk: row.price_mmk || 25000,
           featured: Boolean(row.featured),
@@ -136,11 +137,11 @@ export default function AdminBookEditPage() {
       <form className="admin-form" onSubmit={save}>
         <label>
           {t(lang, "adminTitle")}
-          <input value={form.title} onChange={(event) => setField("title", event.target.value)} required />
+          <input value={form.title} onChange={(event) => setField("title", toUnicode(event.target.value))} required />
         </label>
         <label>
           {t(lang, "adminAuthor")}
-          <input value={form.author} onChange={(event) => setField("author", event.target.value)} required />
+          <input value={form.author} onChange={(event) => setField("author", toUnicode(event.target.value))} required />
         </label>
         <label>
           {t(lang, "adminCategories")}

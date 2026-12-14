@@ -10,6 +10,7 @@ import {
   uploadBannerImage,
 } from "@/lib/admin"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
 export default function AdminBannersPage() {
@@ -118,11 +119,11 @@ export default function AdminBannersPage() {
         </label>
         <label>
           {t(lang, "adminTitle")}
-          <input value={title} onChange={(event) => setTitle(event.target.value)} />
+          <input value={title} onChange={(event) => setTitle(toUnicode(event.target.value))} />
         </label>
         <label>
           {t(lang, "adminBannerSubtitle")}
-          <input value={subtitle} onChange={(event) => setSubtitle(event.target.value)} />
+          <input value={subtitle} onChange={(event) => setSubtitle(toUnicode(event.target.value))} />
         </label>
         <label>
           {t(lang, "adminBannerLink")}

@@ -39,7 +39,7 @@ export function AdminShell({ children, requireAdmin = true, title, meta, action 
   const heading = title || t(lang, "admin")
 
   return (
-    <div className="admin-desk">
+    <div className={`admin-desk${lang === "my" ? " lang-my" : ""}`}>
       <div className="admin-card">
         <aside className="admin-side">
           <p className="admin-logo">Phat Hmat Tway</p>

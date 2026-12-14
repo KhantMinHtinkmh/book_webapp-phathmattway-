@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
 import { createAdminCategory, deleteAdminCategory, loadAdminCategories, slugFromTitle, updateAdminCategory } from "@/lib/admin"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
 export default function AdminCategoriesPage() {
@@ -85,7 +86,7 @@ export default function AdminCategoriesPage() {
           {t(lang, "adminTitle")}
           <input
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setName(toUnicode(event.target.value))}
             placeholder={t(lang, "adminNewCategory")}
             required
           />
@@ -103,7 +104,9 @@ export default function AdminCategoriesPage() {
               <input
                 value={row.name}
                 onChange={(event) =>
-                  setRows((list) => list.map((item) => (item.id === row.id ? { ...item, name: event.target.value } : item)))
+                  setRows((list) =>
+                    list.map((item) => (item.id === row.id ? { ...item, name: toUnicode(event.target.value) } : item))
+                  )
                 }
                 aria-label={t(lang, "adminTitle")}
               />

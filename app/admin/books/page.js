@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AdminShell } from "@/components/AdminShell"
 import { loadAdminBooks } from "@/lib/admin"
 import { t } from "@/lib/i18n"
+import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
 const PAGE_SIZE = 10
@@ -25,7 +26,7 @@ export default function AdminBooksPage() {
   }, [authReady, isAdmin, lang])
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = toUnicode(query).trim().toLowerCase()
     return books.filter((book) => {
       if (tab === "published" && !book.published) return false
       if (tab === "draft" && book.published) return false
