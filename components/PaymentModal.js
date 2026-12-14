@@ -42,7 +42,7 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
       const body = new FormData()
       body.set("slug", book.slug)
       body.set("title", book[lang].title)
-      body.set("amount", String(book.priceKs))
+      body.set("amount", String(book.price ?? book.priceKs ?? 0))
       body.set("receipt", file)
       const response = await fetch("/api/payments/claim", {
         method: "POST",
@@ -74,11 +74,11 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
           <>
             <p className="pay-kicker">{t(lang, "payment")}</p>
             <h2>{book[lang].title}</h2>
-            <p className="pay-amount">{formatKs(book.priceKs)}</p>
+            <p className="pay-amount">{formatKs(book.price ?? book.priceKs)}</p>
             <p className="pay-hint">{t(lang, "payCopy")}</p>
             <div className="pay-accounts">
-              <Account lang={lang} label={t(lang, "payKpay")} phone={PAYEE.kpay} />
               <Account lang={lang} label={t(lang, "payKbz")} phone={PAYEE.kbz} />
+              <Account lang={lang} label={t(lang, "payAya")} phone={PAYEE.aya} />
             </div>
             <p className="pay-name">
               {t(lang, "payName")} <strong>{PAYEE.name}</strong>
