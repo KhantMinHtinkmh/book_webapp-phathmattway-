@@ -427,6 +427,14 @@ button { cursor: pointer; }
   overflow: hidden;
   touch-action: pan-y;
   border-radius: 18px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chapter-stage.is-drag { cursor: grabbing; }
+.chapter-stage .summary,
+.chapter-stage .summary * {
+  pointer-events: none;
 }
 .chapter-track {
   display: flex;

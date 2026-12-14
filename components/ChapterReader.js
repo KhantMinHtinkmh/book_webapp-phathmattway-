@@ -7,86 +7,124 @@ import { SummaryBody } from "./SummaryBody"
 
 export function ChapterReader({ lang, chapters }) {
   const pages = readableChapters(chapters)
-  const [index, setIndex] = useState(0)
-  const [drag, setDrag] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  const start = useRef({ x: 0, y: 0, locked: "" })
-  const width = useRef(1)
-  const stageRef = useRef(null)
   const pageCount = pages.length
+  const [index, setIndex] = useState(0)
+  const [offset, setOffset] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const indexRef = useRef(0)
+  const offsetRef = useRef(0)
+  const countRef = useRef(pageCount)
+  const startRef = useRef({ x: 0, y: 0, locked: "", active: false })
+  const widthRef = useRef(1)
+  const stageRef = useRef(null)
   const safeIndex = Math.min(index, Math.max(0, pageCount - 1))
+  indexRef.current = safeIndex
+  countRef.current = pageCount
 
   useEffect(() => {
     setIndex(0)
-    setDrag(0)
-  }, [pages.length, pages[0]?.plain])
+    indexRef.current = 0
+    setOffset(0)
+    offsetRef.current = 0
+  }, [pageCount, pages[0]?.plain])
 
-  function go(next) {
-    setIndex(Math.max(0, Math.min(pageCount - 1, next)))
-    setDrag(0)
-    setDragging(false)
-  }
+  useEffect(() => {
+    const node = stageRef.current
+    if (!node) return undefined
 
-  function onPointerDown(event) {
-    if (pageCount < 2) return
-    start.current = { x: event.clientX, y: event.clientY, locked: "" }
-    width.current = stageRef.current?.offsetWidth || 1
-    setDragging(true)
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-  }
-
-  function onPointerMove(event) {
-    if (!dragging) return
-    const dx = event.clientX - start.current.x
-    const dy = event.clientY - start.current.y
-    if (!start.current.locked) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
-      start.current.locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y"
+    function point(event) {
+      const touch = event.touches?.[0] || event.changedTouches?.[0]
+      return { x: touch?.clientX ?? event.clientX, y: touch?.clientY ?? event.clientY }
     }
-    if (start.current.locked !== "x") return
-    event.preventDefault()
-    const atStart = safeIndex === 0 && dx > 0
-    const atEnd = safeIndex === pageCount - 1 && dx < 0
-    setDrag(atStart || atEnd ? dx * 0.28 : dx)
-  }
 
-  function onPointerUp() {
-    if (!dragging) return
-    const threshold = Math.min(88, width.current * 0.22)
-    if (start.current.locked === "x") {
-      if (drag <= -threshold) go(safeIndex + 1)
-      else if (drag >= threshold) go(safeIndex - 1)
-      else {
-        setDrag(0)
-        setDragging(false)
-      }
-    } else {
-      setDrag(0)
+    function settle(nextIndex) {
+      const last = Math.max(0, countRef.current - 1)
+      const clamped = Math.max(0, Math.min(last, nextIndex))
+      indexRef.current = clamped
+      offsetRef.current = 0
+      startRef.current = { x: 0, y: 0, locked: "", active: false }
+      setIndex(clamped)
+      setOffset(0)
       setDragging(false)
     }
-    start.current.locked = ""
-  }
+
+    function fromTouchPointer(event) {
+      return event.pointerType === "touch"
+    }
+
+    function begin(event) {
+      if (fromTouchPointer(event)) return
+      if (countRef.current < 2) return
+      const p = point(event)
+      startRef.current = { x: p.x, y: p.y, locked: "", active: true }
+      widthRef.current = node.offsetWidth || 1
+      setDragging(true)
+    }
+
+    function move(event) {
+      if (fromTouchPointer(event)) return
+      if (!startRef.current.active || countRef.current < 2) return
+      const p = point(event)
+      const dx = p.x - startRef.current.x
+      const dy = p.y - startRef.current.y
+      if (!startRef.current.locked) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
+        startRef.current.locked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y"
+      }
+      if (startRef.current.locked !== "x") return
+      event.preventDefault()
+      const current = indexRef.current
+      const last = countRef.current - 1
+      const rubber = (current === 0 && dx > 0) || (current === last && dx < 0)
+      const next = rubber ? dx * 0.22 : dx
+      offsetRef.current = next
+      setOffset(next)
+    }
+
+    function end(event) {
+      if (event && fromTouchPointer(event)) return
+      if (!startRef.current.active) return
+      if (startRef.current.locked !== "x") {
+        settle(indexRef.current)
+        return
+      }
+      const threshold = Math.min(48, widthRef.current * 0.14)
+      const dx = offsetRef.current
+      if (dx <= -threshold) settle(indexRef.current + 1)
+      else if (dx >= threshold) settle(indexRef.current - 1)
+      else settle(indexRef.current)
+    }
+
+    node.addEventListener("pointerdown", begin)
+    node.addEventListener("pointermove", move)
+    node.addEventListener("pointerup", end)
+    node.addEventListener("pointercancel", end)
+    node.addEventListener("touchstart", begin, { passive: true })
+    node.addEventListener("touchmove", move, { passive: false })
+    node.addEventListener("touchend", end)
+    node.addEventListener("touchcancel", end)
+    return () => {
+      node.removeEventListener("pointerdown", begin)
+      node.removeEventListener("pointermove", move)
+      node.removeEventListener("pointerup", end)
+      node.removeEventListener("pointercancel", end)
+      node.removeEventListener("touchstart", begin)
+      node.removeEventListener("touchmove", move)
+      node.removeEventListener("touchend", end)
+      node.removeEventListener("touchcancel", end)
+    }
+  }, [])
 
   if (!pageCount) return null
-  const shift = `calc(${-safeIndex * 100}% + ${drag}px)`
+  const shift = `calc(${-safeIndex * 100}% + ${offset}px)`
 
   return (
     <section className="chapter-reader" aria-label={t(lang, "adminSummary")}>
-      <div className="chapter-head">
-        <p className="chapter-kicker">
-          {t(lang, "chapter")} {safeIndex + 1}
-          {pageCount > 1 ? ` · ${safeIndex + 1} / ${pageCount}` : ""}
-        </p>
-        {pageCount > 1 ? <p className="muted chapter-hint">{t(lang, "swipeChapters")}</p> : null}
-      </div>
-      <div
-        ref={stageRef}
-        className={`chapter-stage${dragging ? " is-drag" : ""}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
+      <p className="chapter-kicker">
+        {t(lang, "chapter")} {safeIndex + 1}
+        {pageCount > 1 ? ` · ${safeIndex + 1} / ${pageCount}` : ""}
+      </p>
+      <div ref={stageRef} className={`chapter-stage${dragging ? " is-drag" : ""}`}>
         <div className="chapter-track" style={{ transform: `translate3d(${shift}, 0, 0)` }}>
           {pages.map((item, pageIndex) => (
             <article key={pageIndex} className="chapter-page" aria-hidden={pageIndex !== safeIndex}>
@@ -98,32 +136,6 @@ export function ChapterReader({ lang, chapters }) {
           ))}
         </div>
       </div>
-      {pageCount > 1 ? (
-        <div className="chapter-nav">
-          <button type="button" className="chapter-arrow" disabled={safeIndex === 0} onClick={() => go(safeIndex - 1)}>
-            ←
-          </button>
-          <div className="chapter-dots">
-            {pages.map((_, pageIndex) => (
-              <button
-                key={pageIndex}
-                type="button"
-                className={pageIndex === safeIndex ? "on" : ""}
-                aria-label={`${t(lang, "chapter")} ${pageIndex + 1}`}
-                onClick={() => go(pageIndex)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            className="chapter-arrow"
-            disabled={safeIndex === pageCount - 1}
-            onClick={() => go(safeIndex + 1)}
-          >
-            →
-          </button>
-        </div>
-      ) : null}
     </section>
   )
 }
