@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
 import { PaymentModal } from "@/components/PaymentModal"
-import { SummaryBody } from "@/components/SummaryBody"
+import { ChapterReader } from "@/components/ChapterReader"
 import { useApp } from "@/components/Providers"
 import { MaintenanceScreen } from "@/components/MaintenanceScreen"
 import { isFeatureBlocked } from "@/lib/maintenance"
@@ -102,7 +102,7 @@ export default function BookPage() {
             onContextMenu={blockCopy}
             onDragStart={blockCopy}
           >
-            <SummaryBody blocks={text.summary} />
+            <ChapterReader lang={lang} chapters={text.chapters || []} />
           </div>
         </>
       ) : (

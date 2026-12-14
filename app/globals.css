@@ -413,6 +413,101 @@ button { cursor: pointer; }
 .summary h3 { font-size: 20px; color: var(--accent); }
 .summary h4 { font-size: 17px; }
 .summary li { margin: 0 0 8px; }
+.chapter-reader { margin-top: 18px; }
+.chapter-head { margin: 0 4px 12px; }
+.chapter-kicker {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chapter-hint { margin: 4px 0 0; font-size: 13px; }
+.chapter-stage {
+  overflow: hidden;
+  touch-action: pan-y;
+  border-radius: 18px;
+}
+.chapter-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.chapter-stage.is-drag .chapter-track { transition: none; }
+.chapter-page {
+  flex: 0 0 100%;
+  min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.chapter-title {
+  margin: 0 4px 8px;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.chapter-page .summary { margin-top: 0; }
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 4px 0;
+}
+.chapter-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 18px;
+}
+.chapter-arrow:disabled { opacity: 0.35; }
+.chapter-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex: 1;
+}
+.chapter-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+}
+.chapter-dots button.on {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--accent, #ff2d3a);
+}
+.chapter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.chapter-tabs button {
+  border: 1px solid rgba(90, 140, 255, 0.22);
+  background: #101b33;
+  color: #c5d4f5;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.chapter-tabs button.on {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+.chapter-tabs .chapter-add {
+  border-style: dashed;
+  color: #93c5fd;
+}
+.admin-chapter-block { margin: 8px 0 4px; }
 .summary-editor { display: grid; gap: 10px; }
 .summary-editor.is-wide {
   position: fixed;
