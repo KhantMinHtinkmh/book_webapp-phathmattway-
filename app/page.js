@@ -18,7 +18,7 @@ export default function HomePage() {
     )
   }
 
-  if (catalogError || !books.length) {
+  if (catalogError) {
     return (
       <div className="page empty">
         <p>{t(lang, "catalogError")}</p>

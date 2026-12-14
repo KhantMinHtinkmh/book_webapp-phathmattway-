@@ -166,6 +166,8 @@
   "adminStatus": "Status",
   "adminHint": "This dashboard is only for admin accounts. Use it to edit the catalog.",
   "banner": "Banner",
+  "bannerWelcome": "Phat Hmat Tway",
+  "bannerWelcomeSub": "Read a summary. Then buy the book.",
   "appearance": "Appearance",
   "lightMode": "Light",
   "darkMode": "Dark",

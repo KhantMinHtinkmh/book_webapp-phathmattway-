@@ -166,6 +166,8 @@
   "adminStatus": "အခြေအနေ",
   "adminHint": "ဤစာမျက်နှာသည် အက်ဒမင်အကောင့်အတွက်သာ ဖြစ်သည်။ စာအုပ်စာရင်းကို ဤနေရာမှ ပြင်နိုင်သည်။",
   "banner": "နဖူးစည်း",
+  "bannerWelcome": "Phat Hmat Tway",
+  "bannerWelcomeSub": "အနှစ်ချုပ် ဖတ်ပါ။ ပြီးမှ စာအုပ် ဝယ်ပါ။",
   "appearance": "အသွင်အပြင်",
   "lightMode": "အလင်း",
   "darkMode": "အမှောင်",
