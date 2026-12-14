@@ -11,6 +11,7 @@ import {
   loadAdminCategories,
   slugFromTitle,
   updateAdminBook,
+  uploadBookEpub,
 } from "@/lib/admin"
 import { notifyCatalogChange } from "@/lib/notify-admin"
 import { emptyChapter, ensureChapterCount, parseChapters, serializeChapters } from "@/lib/chapters"
@@ -31,6 +32,7 @@ const empty = {
   price_mmk: 25000,
   featured: false,
   published: true,
+  epub_path: "",
 }
 
 export default function AdminBookEditPage() {
@@ -46,6 +48,7 @@ export default function AdminBookEditPage() {
   const [savedPublished, setSavedPublished] = useState(true)
   const [chapters, setChapters] = useState(() => ensureChapterCount([], 5))
   const [chapterIndex, setChapterIndex] = useState(0)
+  const [epubFile, setEpubFile] = useState(null)
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
@@ -65,6 +68,7 @@ export default function AdminBookEditPage() {
           category_id: row.category_id || "",
           description: toUnicode(row.description || ""),
           summary: row.summary || "",
+          epub_path: row.epub_path || "",
           read_time: row.read_time || 15,
           price_mmk: row.price_mmk || 25000,
           featured: Boolean(row.featured),
@@ -107,10 +111,17 @@ export default function AdminBookEditPage() {
     try {
       if (isNew) {
         const created = await createAdminBook(payload())
+        if (epubFile && created?.slug) {
+          const path = await uploadBookEpub(created.slug, epubFile)
+          await updateAdminBook(created.id, { epub_path: path })
+        }
         router.replace(`/admin/books/${created.id}`)
         return
       }
       const next = payload()
+      if (epubFile && next.slug) {
+        next.epub_path = await uploadBookEpub(next.slug, epubFile)
+      }
       await updateAdminBook(id, next)
       if (Number(next.price_mmk) !== Number(savedPrice)) {
         await notifyCatalogChange({ kind: "price", title: next.title, from: savedPrice, to: next.price_mmk })
@@ -171,6 +182,21 @@ export default function AdminBookEditPage() {
           {t(lang, "price")}
           <input type="number" min="0" value={form.price_mmk} onChange={(event) => setField("price_mmk", event.target.value)} />
         </label>
+        <label>
+          {t(lang, "adminEpub")}
+          <input
+            type="file"
+            accept=".epub,application/epub+zip"
+            onChange={(event) => setEpubFile(event.target.files?.[0] || null)}
+          />
+        </label>
+        <p className="admin-copy">
+          {epubFile
+            ? epubFile.name
+            : form.epub_path
+              ? t(lang, "adminEpubReady")
+              : t(lang, "adminEpubHint")}
+        </p>
         <div className="admin-chapter-block">
           <p className="admin-copy">{t(lang, "adminChaptersHint")}</p>
           <div className="chapter-tabs" role="tablist" aria-label={t(lang, "chapter")}>

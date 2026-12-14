@@ -364,6 +364,16 @@ button { cursor: pointer; }
   background: transparent;
   border: 1px solid var(--buy-border);
 }
+.buy-ghost {
+  margin-top: 10px;
+  width: 100%;
+  border-radius: 999px;
+  padding: 14px 18px;
+  font-weight: 700;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
 .summary-gate {
   margin: 8px 0 24px;
   padding: 20px;

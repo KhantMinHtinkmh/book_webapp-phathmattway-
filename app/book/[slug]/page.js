@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
+import { downloadPurchasedBook } from "@/lib/download-book"
 import { Cover } from "@/components/Cover"
 import { PaymentModal } from "@/components/PaymentModal"
 import { ChapterReader } from "@/components/ChapterReader"
@@ -90,6 +91,15 @@ export default function BookPage() {
                 ? t(lang, "pendingChip")
                 : t(lang, "buy")}
           </button>
+          {owned.includes(book.slug) && book.hasEpub ? (
+            <button
+              type="button"
+              className="buy-ghost"
+              onClick={() => downloadPurchasedBook(book, lang, user)}
+            >
+              {t(lang, "downloadEpub")}
+            </button>
+          ) : null}
         </div>
       </div>
       {canRead ? (
