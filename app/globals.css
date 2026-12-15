@@ -679,7 +679,7 @@ button { cursor: pointer; }
   backdrop-filter: blur(16px);
   border-radius: 24px;
   padding: 8px 6px 10px;
-  z-index: 5;
+  z-index: 20;
 }
 .tabbar a {
   display: flex;

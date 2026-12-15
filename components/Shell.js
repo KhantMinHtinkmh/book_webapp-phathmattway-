@@ -74,18 +74,6 @@ export function Shell({ children }) {
               <SearchIcon />
             </button>
           </form>
-          <nav className="tabbar">
-            {links.map((link) => {
-              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
-              const Icon = link.icon
-              return (
-                <Link key={link.href} href={link.href} className={active ? "active" : ""}>
-                  {link.href === "/profile" && user ? <Avatar profile={profile} user={user} size={22} /> : <Icon />}
-                  <span>{t(lang, link.key)}</span>
-                </Link>
-              )
-            })}
-          </nav>
           <div className="lang-switch" role="group" aria-label={t(lang, "language")}>
             <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
               EN
@@ -111,6 +99,18 @@ export function Shell({ children }) {
             <Link href="/quotes">{t(lang, "quotes")}</Link>
           </nav>
         </footer>
+        <nav className="tabbar">
+          {links.map((link) => {
+            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
+            const Icon = link.icon
+            return (
+              <Link key={link.href} href={link.href} className={active ? "active" : ""}>
+                {link.href === "/profile" && user ? <Avatar profile={profile} user={user} size={22} /> : <Icon />}
+                <span>{t(lang, link.key)}</span>
+              </Link>
+            )
+          })}
+        </nav>
         <ApprovalPopup />
       </div>
     </div>
