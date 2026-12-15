@@ -78,6 +78,7 @@ export function Providers({ children }) {
     paths: [],
     forYou: [],
     weeklyNew: [],
+    fullBooks: [],
     rankings: [],
     collections: [],
     quotes: [],

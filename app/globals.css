@@ -2604,6 +2604,15 @@ a.buy, a.pay-paid {
   margin: 24px 16px;
   color: #5c5346;
 }
+.full-book-tile { min-width: 0; }
+.full-book-meta {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.full-books-page .lede { color: var(--muted); margin-top: 4px; }
+.full-books-page .shelf-grid { margin: 18px 0 28px; }
+
 @media (min-width: 900px) {
   .reader-stage { height: min(72vh, calc(100dvh - 220px)); }
   .reader-bar, .reader-nav, .reader-back { width: min(820px, 100%); margin-left: auto; margin-right: auto; }

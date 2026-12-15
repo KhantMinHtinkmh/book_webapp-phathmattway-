@@ -30,7 +30,10 @@ export function AdminBookPicker({ books, selected, onChange }) {
           return (
             <div key={book.id} className={`admin-row admin-weekly-row${on ? " is-on" : ""}`}>
               <input type="checkbox" checked={on} onChange={() => toggle(book.id)} />
-              <span>{book.title}</span>
+              <span>
+                {book.title}
+                {book.epub_path ? ` · ${t(lang, "epubAttached")}` : ""}
+              </span>
               <span>{book.author}</span>
               {on ? (
                 <span className="admin-order">

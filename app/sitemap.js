@@ -15,7 +15,8 @@ function entry(path, { changeFrequency = "weekly", priority = 0.7 } = {}) {
 export default async function sitemap() {
   const staticRoutes = [
     entry("/", { changeFrequency: "daily", priority: 1 }),
-    entry("/categories", { priority: 0.8 }),
+    entry("/categories", { priority: 0.6 }),
+    entry("/full-books", { priority: 0.8 }),
     entry("/collections", { priority: 0.8 }),
     entry("/paths", { priority: 0.8 }),
     entry("/quotes", { priority: 0.6 }),

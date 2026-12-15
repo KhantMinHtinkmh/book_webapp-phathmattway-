@@ -15,6 +15,7 @@ const links = [
   { href: "/admin/paths", key: "adminPaths", match: (path) => path.startsWith("/admin/paths"), icon: PathIcon },
   { href: "/admin/for-you", key: "forYou", match: (path) => path.startsWith("/admin/for-you"), icon: HeartIcon },
   { href: "/admin/weekly", key: "weeklyNew", match: (path) => path.startsWith("/admin/weekly"), icon: StarIcon },
+  { href: "/admin/full-books", key: "fullBooks", match: (path) => path.startsWith("/admin/full-books"), icon: BookIcon },
   { href: "/admin/rankings", key: "adminRankings", match: (path) => path.startsWith("/admin/rankings"), icon: RankIcon },
   { href: "/admin/collections", key: "adminCollections", match: (path) => path.startsWith("/admin/collections"), icon: StackIcon },
   { href: "/admin/quotes", key: "adminQuotes", match: (path) => path.startsWith("/admin/quotes"), icon: QuoteIcon },
