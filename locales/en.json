@@ -97,6 +97,7 @@
   "readerNeedPurchase": "Buy this book to read the full text in the app.",
   "readerPrev": "Previous",
   "readerNext": "Next",
+  "readerContents": "Contents",
   "adminEpub": "Full EPUB file",
   "adminEpubHint": "Paying readers open this EPUB in the app. They cannot download the file. EPUB only, up to 50 MB.",
   "adminEpubReady": "An EPUB is already attached. Choose a file to replace it.",

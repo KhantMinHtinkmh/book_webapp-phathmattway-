@@ -48,10 +48,7 @@ export default function LibraryReadPage() {
 
   return (
     <div className="reader-wrap">
-      <Link href="/library/downloads" className="reader-back">
-        ← {t(lang, "library")}
-      </Link>
-      <EpubReader slug={book.slug} title={book[lang].title} lang={lang} />
+      <EpubReader slug={book.slug} title={book[lang].title} lang={lang} backHref="/library/downloads" />
     </div>
   )
 }

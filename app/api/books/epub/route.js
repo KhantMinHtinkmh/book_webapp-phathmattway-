@@ -39,7 +39,7 @@ export async function GET(request) {
       headers: {
         "Content-Type": "application/epub+zip",
         "Content-Disposition": "inline",
-        "Cache-Control": "private, no-store",
+        "Cache-Control": "private, max-age=600",
         "X-Robots-Tag": "noindex, nofollow",
         "X-Content-Type-Options": "nosniff",
       },
