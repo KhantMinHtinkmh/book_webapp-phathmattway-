@@ -5,8 +5,8 @@ const nextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "www.phathmattway.com" }],
-        destination: "https://phathmattway.com/:path*",
+        has: [{ type: "host", value: "phathmattway.com" }],
+        destination: "https://www.phathmattway.com/:path*",
         permanent: true,
       },
     ]
