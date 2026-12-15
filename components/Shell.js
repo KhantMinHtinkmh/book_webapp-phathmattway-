@@ -23,7 +23,7 @@ const deskLinks = [
   { href: "/", key: "discover" },
   { href: "/library", key: "library" },
   { href: "/categories", key: "bookList" },
-  { href: "/#quotes", key: "quotes" },
+  { href: "/quotes", key: "quotes" },
 ]
 
 export function Shell({ children }) {
@@ -103,6 +103,14 @@ export function Shell({ children }) {
         <InstallBanner />
 
         <main>{blocked ? <MaintenanceScreen lang={lang} featureKey={featureKey} /> : children}</main>
+        <footer className="site-foot">
+          <p>Phat Hmat Tway</p>
+          <nav>
+            <Link href="/privacy">{t(lang, "privacyPolicy")}</Link>
+            <Link href="/terms">{t(lang, "termsOfService")}</Link>
+            <Link href="/quotes">{t(lang, "quotes")}</Link>
+          </nav>
+        </footer>
         <ApprovalPopup />
       </div>
     </div>

@@ -22,8 +22,19 @@ export function DiscoverHome() {
   const quote = quotes[quoteIndex]
   const catList = categories.slice(0, 8)
 
+  const mustRead = (discover.weeklyNew || []).length
+    ? discover.weeklyNew
+    : (discover.forYou || []).length
+      ? discover.forYou
+      : (books || []).filter((book) => book.featured)
+
   return (
     <div className="discover">
+      <section className="desk-hero">
+        <p className="eyebrow">Phat Hmat Tway</p>
+        <h1>{t(lang, "tagline")}</h1>
+        <p>{t(lang, "heroSub")}</p>
+      </section>
       <header className="discover-top">
         <h1>{t(lang, "discover")}</h1>
         <div className="discover-tools">
@@ -71,7 +82,17 @@ export function DiscoverHome() {
       </section>
 
       <section className="discover-block discover-desk-grid">
-        <h2>{t(lang, "bookList")}</h2>
+        {mustRead.length ? (
+          <>
+            <h2>{t(lang, "mustRead")}</h2>
+            <div className="desk-book-grid">
+              {mustRead.map((book) => (
+                <CoverTile key={`must-${book.slug}`} book={book} lang={lang} />
+              ))}
+            </div>
+          </>
+        ) : null}
+        <h2 className={mustRead.length ? "desk-grid-next" : ""}>{t(lang, "bookList")}</h2>
         <div className="desk-book-grid">
           {(books || []).map((book) => (
             <CoverTile key={book.slug} book={book} lang={lang} />
@@ -200,6 +221,9 @@ function CoverTile({ book, lang }) {
       <Cover book={book} size="lg" />
       <strong>{book[lang].title}</strong>
       <span>{book[lang].author}</span>
+      <em>
+        {book.minutes} {t(lang, "minutes")}
+      </em>
     </Link>
   )
 }

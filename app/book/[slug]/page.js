@@ -85,6 +85,10 @@ export default function BookPage() {
           <p className="byline">
             {t(lang, "by")} {text.author}
           </p>
+          <p className="detail-meta">
+            {book.minutes} {t(lang, "minutes")}
+            {text.collection ? ` · ${text.collection}` : ""}
+          </p>
           <button type="button" className="buy" onClick={() => setPayOpen(true)}>
             {owned.includes(book.slug)
               ? t(lang, "owned")
