@@ -24,7 +24,7 @@ export default function BookPage() {
   useEffect(() => {
     if (!authReady) return
     let current = true
-    ensureBook(slug, { withSummary: Boolean(user) }).then((next) => {
+    ensureBook(slug, { withSummary: true }).then((next) => {
       if (current) setBook(next)
     })
     rememberBook(slug)

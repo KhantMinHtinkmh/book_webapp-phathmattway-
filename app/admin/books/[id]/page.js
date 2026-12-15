@@ -289,7 +289,7 @@ export default function AdminBookEditPage() {
                   setChapterIndex(index)
                 }}
               >
-                {t(lang, "chapter")} {index + 1}
+                {chapter.title?.trim() || `${t(lang, "chapter")} ${index + 1}`}
               </button>
             ))}
             <button
@@ -307,7 +307,22 @@ export default function AdminBookEditPage() {
             </button>
           </div>
           <label>
-            {t(lang, "adminSummary")} · {t(lang, "chapter")} {chapterIndex + 1}
+            {t(lang, "adminChapterTitle")}
+            <input
+              value={chapters[chapterIndex]?.title || ""}
+              maxLength={80}
+              onChange={(event) =>
+                setChapters((list) =>
+                  list.map((chapter, index) =>
+                    index === chapterIndex ? { ...chapter, title: toUnicode(event.target.value) } : chapter
+                  )
+                )
+              }
+              placeholder={`${t(lang, "chapter")} ${chapterIndex + 1}`}
+            />
+          </label>
+          <label>
+            {t(lang, "adminSummary")} · {chapters[chapterIndex]?.title?.trim() || `${t(lang, "chapter")} ${chapterIndex + 1}`}
             <SummaryEditor
               lang={lang}
               value={chapters[chapterIndex]?.body || ""}
