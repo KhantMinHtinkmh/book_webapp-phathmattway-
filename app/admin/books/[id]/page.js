@@ -98,10 +98,10 @@ export default function AdminBookEditPage() {
     return {
       slug: isNew ? slugFromTitle(title) : form.slug || slugFromTitle(title),
       title,
-      subtitle: "",
+      subtitle: form.description.trim(),
       author: form.author.trim(),
       category_id: form.category_id ? Number(form.category_id) : null,
-      description: form.description,
+      description: form.description.trim(),
       summary: serializeChapters(chapters),
       read_time: Number(form.read_time) || 15,
       price_mmk: Number(form.price_mmk) || 25000,
@@ -171,6 +171,17 @@ export default function AdminBookEditPage() {
         <label>
           {t(lang, "adminAuthor")}
           <input value={form.author} onChange={(event) => setField("author", toUnicode(event.target.value))} required />
+        </label>
+        <label>
+          {t(lang, "adminBlurb")}
+          <textarea
+            className="admin-blurb"
+            rows={4}
+            maxLength={400}
+            value={form.description}
+            onChange={(event) => setField("description", toUnicode(event.target.value))}
+            placeholder={t(lang, "adminBlurbHint")}
+          />
         </label>
         <label>
           {t(lang, "adminCategories")}

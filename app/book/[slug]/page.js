@@ -84,6 +84,7 @@ export default function BookPage() {
           <p className="byline">
             {t(lang, "by")} {text.author}
           </p>
+          {text.blurb ? <p className="detail-blurb">{text.blurb}</p> : null}
           <p className="detail-meta">
             {book.minutes} {t(lang, "minutes")}
             {text.collection ? ` · ${text.collection}` : ""}

@@ -212,6 +212,8 @@
   "adminTitle": "ခေါင်းစဉ်",
   "adminSubtitle": "မြန်မာ ခေါင်းစဉ်",
   "adminAuthor": "စာရေးသူ",
+  "adminBlurb": "အတိုချုပ် ဖော်ပြချက်",
+  "adminBlurbHint": "စာရေးသူအောက်တွင် ပြမည့် စာကြောင်းအနည်းငယ်။",
   "adminSummary": "အနှစ်ချုပ်",
   "chapter": "အခန်း",
   "addChapter": "အခန်း ထပ်ထည့်မည်",

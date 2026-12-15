@@ -212,6 +212,8 @@
   "adminTitle": "Title",
   "adminSubtitle": "Burmese title",
   "adminAuthor": "Author",
+  "adminBlurb": "Short description",
+  "adminBlurbHint": "A few sentences shown under the author on the book page.",
   "adminSummary": "Summary",
   "chapter": "Chapter",
   "addChapter": "Add chapter",
