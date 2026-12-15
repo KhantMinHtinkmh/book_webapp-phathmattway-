@@ -103,7 +103,7 @@ export default function BookPage() {
         </div>
       </div>
       {canRead ? (
-        <>
+        <div className="detail-read">
           {notice ? <p className="voice-note">{notice}</p> : null}
           <div
             className="summary-lock"
@@ -114,10 +114,9 @@ export default function BookPage() {
           >
             <ChapterReader lang={lang} chapters={text.chapters || []} />
           </div>
-        </>
+        </div>
       ) : (
         <section className="summary-gate">
-          <p>{t(lang, "needAccountForSummary")}</p>
           <div className="choice-row">
             <Link href={`/login?next=${next}`} className="choice on">
               {t(lang, "logIn")}

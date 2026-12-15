@@ -1,14 +1,11 @@
 "use client"
 
-import { booksIn } from "@/lib/books"
+import { DiscoverHome } from "@/components/DiscoverHome"
 import { t } from "@/lib/i18n"
-import { HomeBanner } from "@/components/HomeBanner"
-import { Rail } from "@/components/BookCard"
 import { useApp } from "@/components/Providers"
 
 export default function HomePage() {
-  const { lang, books, categories, ready, catalogError } = useApp()
-  const weekly = books.filter((book) => book.featured)
+  const { lang, ready, catalogError } = useApp()
 
   if (!ready) {
     return (
@@ -26,19 +23,5 @@ export default function HomePage() {
     )
   }
 
-  return (
-    <div className="page">
-      <HomeBanner />
-      <Rail title={t(lang, "weeklyPicks")} books={weekly} />
-      <p className="lede">{t(lang, "tagline")}</p>
-      {categories.map((category) => (
-        <Rail
-          key={category.slug}
-          title={category[lang]}
-          href={`/category/${category.slug}`}
-          books={booksIn(books, category.slug).slice(0, 8)}
-        />
-      ))}
-    </div>
-  )
+  return <DiscoverHome />
 }

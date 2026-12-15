@@ -52,6 +52,14 @@ export function Providers({ children }) {
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
   const [banners, setBanners] = useState([])
+  const [discover, setDiscover] = useState({
+    paths: [],
+    forYou: [],
+    weeklyNew: [],
+    rankings: [],
+    collections: [],
+    quotes: [],
+  })
   const [catalogError, setCatalogError] = useState("")
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -79,10 +87,11 @@ export function Providers({ children }) {
       body: JSON.stringify({ visitorKey }),
     }).catch(() => {})
     loadCatalog()
-      .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners }) => {
+      .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners, discover: nextDiscover }) => {
         setCategories(nextCategories)
         setBooks(nextBooks)
         setBanners(nextBanners)
+        if (nextDiscover) setDiscover(nextDiscover)
         setCatalogError("")
       })
       .catch(() => {
@@ -291,6 +300,7 @@ export function Providers({ children }) {
       categories,
       books,
       banners,
+      discover,
       catalogError,
       ensureBook,
       user,
@@ -312,6 +322,7 @@ export function Providers({ children }) {
       categories,
       books,
       banners,
+      discover,
       catalogError,
       ensureBook,
       ownBook,
