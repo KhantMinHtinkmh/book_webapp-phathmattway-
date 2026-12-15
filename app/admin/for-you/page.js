@@ -17,7 +17,7 @@ export default function AdminForYouPage() {
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
-    Promise.all([loadAdminBooks(), loadAdminForYou()])
+    Promise.all([loadAdminBooks("summary"), loadAdminForYou()])
       .then(([nextBooks, ids]) => {
         setBooks(nextBooks)
         setSelected(ids)

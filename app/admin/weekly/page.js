@@ -17,7 +17,7 @@ export default function AdminWeeklyPage() {
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
-    Promise.all([loadAdminBooks(), loadAdminWeeklyNew()])
+    Promise.all([loadAdminBooks("summary"), loadAdminWeeklyNew()])
       .then(([nextBooks, ids]) => {
         setBooks(nextBooks)
         setSelected(ids)

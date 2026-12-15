@@ -20,7 +20,7 @@ export default function AdminBooksPage() {
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
-    loadAdminBooks()
+    loadAdminBooks("summary")
       .then(setBooks)
       .catch((next) => setError(next.message || t(lang, "catalogError")))
   }, [authReady, isAdmin, lang])

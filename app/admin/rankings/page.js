@@ -20,7 +20,7 @@ export default function AdminRankingsPage() {
   const [busy, setBusy] = useState(false)
 
   function refresh() {
-    return Promise.all([loadAdminRankings(), loadAdminBooks()]).then(([nextRows, nextBooks]) => {
+    return Promise.all([loadAdminRankings(), loadAdminBooks("summary")]).then(([nextRows, nextBooks]) => {
       setRows(nextRows)
       setBooks(nextBooks)
     })

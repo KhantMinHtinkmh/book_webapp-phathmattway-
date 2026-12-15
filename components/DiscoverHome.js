@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { Cover } from "@/components/Cover"
+import { HomeBanner } from "@/components/HomeBanner"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -16,95 +17,95 @@ const CAT_TONES = [
 ]
 
 export function DiscoverHome() {
-  const { lang, categories, discover, owned } = useApp()
+  const { lang, categories, discover, books } = useApp()
   const [quoteIndex, setQuoteIndex] = useState(0)
   const quotes = discover.quotes || []
   const quote = quotes[quoteIndex]
-  const catList = categories.slice(0, 8)
+  const catList = categories
+
+  const mustRead = (discover.weeklyNew || []).length
+    ? discover.weeklyNew
+    : (discover.forYou || []).length
+      ? discover.forYou
+      : (books || []).filter((book) => book.featured)
 
   return (
     <div className="discover">
       <header className="discover-top">
         <h1>{t(lang, "discover")}</h1>
-        <div className="discover-tools">
-          <Link href="/library" aria-label={t(lang, "library")}>
-            <BellIcon />
-          </Link>
-          <Link href="/search" aria-label={t(lang, "search")}>
-            <SearchIcon />
-          </Link>
-        </div>
       </header>
+
+      <HomeBanner />
 
       <section className="discover-block">
         <div className="discover-head">
-          <h2>{t(lang, "ongoingPaths")}</h2>
-          <Link href="/paths">{t(lang, "seeAll")}</Link>
+          <h2>{t(lang, "fullBooks")}</h2>
+          <Link href="/full-books">{t(lang, "seeAll")}</Link>
         </div>
-        <div className="discover-scroll">
-          {(discover.paths || []).map((path) => {
-            const total = path.books.length
-            const done = path.books.filter((book) => owned.includes(book.slug)).length
-            return (
-              <Link key={path.slug} href={`/path/${path.slug}`} className="path-card">
-                <div className="path-card-art" style={{ background: path.accent || "#5b6cff" }}>
-                  {path.image_url ? <img src={path.image_url} alt="" /> : null}
-                </div>
-                <p className="path-progress">
-                  {done}/{total || 0} {t(lang, "pathBooks")}
-                </p>
-                <strong>{path.title}</strong>
-                <span>{path.subtitle}</span>
-              </Link>
-            )
-          })}
+        <div className="discover-scroll discover-covers">
+          {(discover.fullBooks || []).map((book) => (
+            <CoverTile key={`full-${book.slug}`} book={book} lang={lang} />
+          ))}
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "forYou")}</h2>
         <div className="discover-scroll discover-covers">
           {(discover.forYou || []).map((book) => (
-            <Link key={book.slug} href={`/book/${book.slug}`} className="cover-tile">
-              <Cover book={book} size="lg" />
-              <strong>{book[lang].title}</strong>
-              <span>{book[lang].author}</span>
-            </Link>
+            <CoverTile key={book.slug} book={book} lang={lang} />
+          ))}
+        </div>
+      </section>
+
+      <section className="discover-block discover-desk-grid">
+        {mustRead.length ? (
+          <>
+            <h2>{t(lang, "mustRead")}</h2>
+            <div className="desk-book-grid">
+              {mustRead.map((book) => (
+                <CoverTile key={`must-${book.slug}`} book={book} lang={lang} />
+              ))}
+            </div>
+          </>
+        ) : null}
+        <h2 className={mustRead.length ? "desk-grid-next" : ""}>{t(lang, "bookList")}</h2>
+        <div className="desk-book-grid">
+          {(books || []).map((book) => (
+            <CoverTile key={book.slug} book={book} lang={lang} />
           ))}
         </div>
       </section>
 
       <section className="discover-block">
         <h2>{t(lang, "categories")}</h2>
-        <div className="discover-cats">
-          {catList.map((category, index) => {
-            const [from, to] = CAT_TONES[index % CAT_TONES.length]
-            return (
-              <Link
-                key={category.slug}
-                href={`/category/${category.slug}`}
-                className="discover-cat"
-                style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
-              >
-                <strong>
-                  {category.icon ? `${category.icon} ` : ""}
-                  {category[lang]}
-                </strong>
-              </Link>
-            )
-          })}
+        <div className="discover-cats-wrap">
+          <div className="discover-cats">
+            {catList.map((category, index) => {
+              const [from, to] = CAT_TONES[index % CAT_TONES.length]
+              return (
+                <Link
+                  key={category.slug}
+                  href={`/category/${category.slug}`}
+                  className="discover-cat"
+                  style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+                >
+                  <strong>
+                    {category.icon ? `${category.icon} ` : ""}
+                    {category[lang]}
+                  </strong>
+                </Link>
+              )
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "weeklyNew")}</h2>
         <div className="discover-scroll discover-covers">
           {(discover.weeklyNew || []).map((book) => (
-            <Link key={book.slug} href={`/book/${book.slug}`} className="cover-tile">
-              <Cover book={book} size="lg" />
-              <strong>{book[lang].title}</strong>
-              <span>{book[lang].author}</span>
-            </Link>
+            <CoverTile key={book.slug} book={book} lang={lang} />
           ))}
         </div>
       </section>
@@ -170,7 +171,7 @@ export function DiscoverHome() {
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block" id="quotes">
         <h2>{t(lang, "quotes")}</h2>
         {quote ? (
           <div className="quote-card">
@@ -193,18 +194,15 @@ export function DiscoverHome() {
   )
 }
 
-function BellIcon() {
+function CoverTile({ book, lang }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0-6 6v3.2L4 15v1h16v-1l-2-2.8V9a6 6 0 0 0-6-6zm0 18a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 21z" />
-    </svg>
-  )
-}
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="M16 16l5 5" />
-    </svg>
+    <Link href={book.kind === "full" ? `/full-books/${book.slug}` : `/book/${book.slug}`} className="cover-tile">
+      <Cover book={book} size="lg" />
+      <strong>{book[lang].title}</strong>
+      <span>{book[lang].author}</span>
+      <em>
+        {book.minutes} {t(lang, "minutes")}
+      </em>
+    </Link>
   )
 }

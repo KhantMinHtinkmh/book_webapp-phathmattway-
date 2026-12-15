@@ -20,7 +20,7 @@ export default function AdminCollectionsPage() {
   const [busy, setBusy] = useState(false)
 
   function refresh() {
-    return Promise.all([loadAdminCollections(), loadAdminBooks()]).then(([nextRows, nextBooks]) => {
+    return Promise.all([loadAdminCollections(), loadAdminBooks("summary")]).then(([nextRows, nextBooks]) => {
       setRows(nextRows)
       setBooks(nextBooks)
     })

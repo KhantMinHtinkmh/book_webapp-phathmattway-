@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { downloadPurchasedBook, formatKs } from "@/lib/download-book"
+import { formatKs } from "@/lib/download-book"
 import { PAYEE } from "@/lib/payment-info"
 import { t } from "@/lib/i18n"
 import { supabase } from "@/src/lib/supabase"
@@ -50,8 +50,12 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
         body,
       })
       const payload = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(payload.error || t(lang, "paySendFailed"))
-      markPending(book.slug, book[lang].title)
+      if (!response.ok) {
+        throw new Error(
+          /telegram|admin/i.test(payload.error || "") ? t(lang, "payNotifyFailed") : payload.error || t(lang, "paySendFailed")
+        )
+      }
+      if (payload.status === "pending") markPending(book.slug, book[lang].title)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -67,7 +71,7 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
           ×
         </button>
         {approved ? (
-          <Approved lang={lang} book={book} user={user} onApproved={onApproved} />
+          <Approved lang={lang} book={book} onApproved={onApproved} onClose={onClose} />
         ) : waiting ? (
           <Waiting lang={lang} book={book} onClose={onClose} />
         ) : (
@@ -122,24 +126,34 @@ function Waiting({ lang, book, onClose }) {
   )
 }
 
-function Approved({ lang, book, user, onApproved }) {
-  const [busy, setBusy] = useState(false)
-  async function grab() {
-    setBusy(true)
-    try {
-      const next = (await onApproved?.()) || book
-      await downloadPurchasedBook(next, lang, user)
-    } finally {
-      setBusy(false)
-    }
-  }
+function Approved({ lang, book, onApproved, onClose }) {
   return (
     <div className="pay-wait">
       <h2>{t(lang, "payApprovedTitle")}</h2>
       <p>{t(lang, "payApprovedBody")}</p>
-      <button type="button" className="pay-paid is-ok" disabled={busy} onClick={grab}>
-        {busy ? t(lang, "pleaseWait") : t(lang, "download")}
-      </button>
+      {book.hasEpub ? (
+        <Link
+          href={`/library/read/${book.slug}`}
+          className="pay-paid is-ok"
+          onClick={() => {
+            onApproved?.()
+            onClose?.()
+          }}
+        >
+          {t(lang, "readInApp")}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="pay-paid is-ok"
+          onClick={() => {
+            onApproved?.()
+            onClose?.()
+          }}
+        >
+          {t(lang, "done")}
+        </button>
+      )}
     </div>
   )
 }

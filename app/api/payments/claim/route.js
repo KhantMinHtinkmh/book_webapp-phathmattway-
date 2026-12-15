@@ -78,8 +78,9 @@ export async function POST(request) {
 
     const { data: book, error: bookError } = await client
       .from("books")
-      .select("id, slug, title, price_mmk")
+      .select("id, slug, title, price_mmk, kind")
       .eq("slug", slug)
+      .eq("kind", "full")
       .maybeSingle()
     if (bookError) throw bookError
     if (!book) return NextResponse.json({ error: "Book not found" }, { status: 404 })
@@ -130,25 +131,31 @@ export async function POST(request) {
     }
 
     const amount = Number(book.price_mmk || 0).toLocaleString("en-US")
-    await connectTelegramWebhook().catch(() => {})
-    await notifyAdminsPhoto(client, {
-      buffer: bytes,
-      filename: `receipt.${ext}`,
-      contentType: file.type || "image/jpeg",
-      caption: telegramCopy.paymentReview({
-        title: book.title,
-        amount,
-        email,
-      }),
-      replyMarkup: {
-        inline_keyboard: [
-          [
-            { text: "Approve", callback_data: `pay:ok:${claimId}` },
-            { text: "Decline", callback_data: `pay:no:${claimId}` },
+    try {
+      await connectTelegramWebhook()
+      await notifyAdminsPhoto(client, {
+        buffer: bytes,
+        filename: `receipt.${ext}`,
+        contentType: file.type || "image/jpeg",
+        caption: telegramCopy.paymentReview({
+          title: book.title,
+          amount,
+          email,
+        }),
+        replyMarkup: {
+          inline_keyboard: [
+            [
+              { text: "Approve", callback_data: `pay:ok:${claimId}` },
+              { text: "Decline", callback_data: `pay:no:${claimId}` },
+            ],
           ],
-        ],
-      },
-    })
+        },
+      })
+    } catch (notifyError) {
+      await client.from("payment_claims").delete().eq("id", claimId)
+      await client.storage.from("payment-receipts").remove([path])
+      throw notifyError
+    }
 
     return NextResponse.json({ status: "pending", purchased: false })
   } catch (error) {

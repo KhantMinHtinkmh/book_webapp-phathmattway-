@@ -15,8 +15,9 @@ export async function GET(request) {
 
     const { data: book } = await client
       .from("books")
-      .select("slug, title, epub_path")
+      .select("slug, title, epub_path, kind")
       .eq("slug", slug)
+      .eq("kind", "full")
       .maybeSingle()
     if (!book?.epub_path) return NextResponse.json({ error: "No EPUB for this book" }, { status: 404 })
 
@@ -34,12 +35,13 @@ export async function GET(request) {
     const { data, error } = await client.storage.from("book-files").download(book.epub_path)
     if (error || !data) return NextResponse.json({ error: error?.message || "Download failed" }, { status: 404 })
 
-    const filename = `${book.slug || "book"}.epub`
     return new NextResponse(data, {
       headers: {
         "Content-Type": "application/epub+zip",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "private, no-store",
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, max-age=600",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
       },
     })
   } catch (error) {

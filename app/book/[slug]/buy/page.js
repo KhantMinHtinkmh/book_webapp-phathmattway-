@@ -12,7 +12,7 @@ import { isFeatureBlocked } from "@/lib/maintenance"
 export default function BuyPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, books, ensureBook, ready, ownBook, user, owned, maintenance } = useApp()
+  const { lang, books, ensureBook, ready, user, owned, maintenance } = useApp()
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
 
   useEffect(() => {
@@ -54,10 +54,7 @@ export default function BuyPage() {
         user={user}
         purchased={owned.includes(book.slug)}
         onClose={() => router.push(`/book/${book.slug}`)}
-        onApproved={async () => {
-          ownBook(book.slug)
-          return (await ensureBook(book.slug, { withSummary: Boolean(user) })) || book
-        }}
+        onApproved={async () => (await ensureBook(book.slug, { withSummary: Boolean(user) })) || book}
       />
     </div>
   )

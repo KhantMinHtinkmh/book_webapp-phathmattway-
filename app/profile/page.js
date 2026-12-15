@@ -5,8 +5,8 @@ import { Avatar } from "@/components/Avatar"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
-const GOAL = 5
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"]
+const GOAL_PRESETS = [10, 15, 20, 30, 45, 60]
 
 function yangonParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -42,10 +42,11 @@ function streakFrom(usageDays) {
 }
 
 export default function ProfilePage() {
-  const { lang, library, owned, user, profile, usageDays, books, categories } = useApp()
+  const { lang, owned, user, profile, usageDays, dailyGoal, setDailyGoal } = useApp()
+  const goal = dailyGoal || 15
   const today = yangonParts().day
   const minutes = Number(usageDays[today]) || 0
-  const progress = Math.min(1, minutes / GOAL)
+  const progress = Math.min(1, minutes / goal)
   const todayIndex = weekdayIndex()
   const week = WEEKDAYS.map((label, index) => {
     const offset = index - todayIndex
@@ -55,9 +56,6 @@ export default function ProfilePage() {
     return { label, on: index === todayIndex, active: (Number(usageDays[key]) || 0) > 0 }
   })
   const streak = streakFrom(usageDays)
-  const focus = categories.filter((category) =>
-    books.some((book) => book.category === category.slug && (owned.includes(book.slug) || library.includes(book.slug)))
-  )
   const weekMinutes = week.reduce((sum, day, index) => {
     const offset = index - todayIndex
     const d = new Date()
@@ -88,10 +86,33 @@ export default function ProfilePage() {
           <div>
             <strong>{minutes}</strong>
             <span>
-              {t(lang, "ofGoal")} {GOAL} {t(lang, "minutes")}
+              {t(lang, "ofGoal")} {goal} {t(lang, "minutes")}
             </span>
           </div>
         </div>
+        <p className="me-goal-label">{t(lang, "dailyGoalSet")}</p>
+        <div className="me-goal-presets">
+          {GOAL_PRESETS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={goal === item ? "on" : ""}
+              onClick={() => setDailyGoal(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <label className="me-goal-custom">
+          {t(lang, "minutes")}
+          <input
+            type="number"
+            min="1"
+            max="240"
+            value={goal}
+            onChange={(event) => setDailyGoal(event.target.value)}
+          />
+        </label>
         <div className="me-week">
           {week.map((day, index) => (
             <span key={`${day.label}-${index}`} className={day.on ? "on" : ""}>
@@ -120,25 +141,11 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <Link href="/library/finished" className="me-row">
-        <span>🏅 {t(lang, "badges")}</span>
-        <div className="me-badges">
-          <i className={owned.length ? "on" : ""} />
-          <i className={library.length ? "on" : ""} />
-          <i className={minutes >= GOAL ? "on" : ""} />
-        </div>
-        <b>›</b>
-      </Link>
       <Link href="/profile/settings" className="me-row">
         <span>📋 {t(lang, "weeklyReport")}</span>
         <em>
           {weekMinutes} {t(lang, "minutes")}
         </em>
-        <b>›</b>
-      </Link>
-      <Link href="/categories" className="me-row">
-        <span>▣ {t(lang, "focusAreas")}</span>
-        <em>{focus.length ? focus.map((item) => item[lang]).join(" · ") : t(lang, "focusEmpty")}</em>
         <b>›</b>
       </Link>
     </div>

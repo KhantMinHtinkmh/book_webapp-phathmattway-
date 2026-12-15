@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
-import { getProfile, isAdminUser } from "@/lib/auth"
+import { getProfile, isAdminUser, updateProfile } from "@/lib/auth"
 import { loadMaintenanceStatus } from "@/lib/maintenance"
 import { supabase } from "@/src/lib/supabase"
 
@@ -15,6 +15,12 @@ const OWNED_KEY = "phm-owned"
 const PENDING_KEY = "phm-pending"
 const HISTORY_KEY = "phm-history"
 const USAGE_KEY = "phm-usage-days"
+const GOAL_KEY = "phm-daily-goal"
+
+function clampGoal(value) {
+  const minutes = Math.round(Number(value) || 15)
+  return Math.max(1, Math.min(240, minutes))
+}
 
 function yangonDay() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -68,16 +74,20 @@ export function Providers({ children }) {
   const [pending, setPending] = useState([])
   const [history, setHistory] = useState([])
   const [usageDays, setUsageDays] = useState({})
+  const [dailyGoal, setDailyGoalState] = useState(15)
   const [approval, setApproval] = useState(null)
   const pendingRef = useRef([])
+  const goalTimer = useRef(0)
   const [ready, setReady] = useState(false)
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
+  const [fullBooks, setFullBooks] = useState([])
   const [banners, setBanners] = useState([])
   const [discover, setDiscover] = useState({
     paths: [],
     forYou: [],
     weeklyNew: [],
+    fullBooks: [],
     rankings: [],
     collections: [],
     quotes: [],
@@ -88,7 +98,11 @@ export function Providers({ children }) {
   const [authReady, setAuthReady] = useState(false)
   const [maintenance, setMaintenance] = useState({ flags: {}, onAllowList: false, allowedFeatures: [] })
   const booksRef = useRef([])
+  const fullBooksRef = useRef([])
+  const ownedRef = useRef([])
   booksRef.current = books
+  fullBooksRef.current = fullBooks
+  ownedRef.current = owned
 
   useEffect(() => {
     const stored = localStorage.getItem(LANG_KEY)
@@ -100,6 +114,8 @@ export function Providers({ children }) {
     setPending(readPending())
     setHistory(readList(HISTORY_KEY))
     setUsageDays(readUsageMap())
+    const storedGoal = clampGoal(localStorage.getItem(GOAL_KEY) || 15)
+    setDailyGoalState(storedGoal)
     let visitorKey = localStorage.getItem("phm-vid")
     if (!visitorKey) {
       visitorKey = crypto.randomUUID().replace(/-/g, "").slice(0, 32)
@@ -126,9 +142,10 @@ export function Providers({ children }) {
     }
     document.addEventListener("visibilitychange", onVis)
     loadCatalog()
-      .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners, discover: nextDiscover }) => {
+      .then(({ categories: nextCategories, books: nextBooks, fullBooks: nextFullBooks, banners: nextBanners, discover: nextDiscover }) => {
         setCategories(nextCategories)
         setBooks(nextBooks)
+        setFullBooks(nextFullBooks || [])
         setBanners(nextBanners)
         if (nextDiscover) setDiscover(nextDiscover)
         setCatalogError("")
@@ -158,7 +175,14 @@ export function Providers({ children }) {
       if (nextUser) {
         getProfile(nextUser.id)
           .then((row) => {
-            if (!ignore) setProfile(row)
+            if (!ignore) {
+              setProfile(row)
+              if (row?.daily_goal_minutes) {
+                const minutes = clampGoal(row.daily_goal_minutes)
+                setDailyGoalState(minutes)
+                localStorage.setItem(GOAL_KEY, String(minutes))
+              }
+            }
           })
           .catch(() => {
             if (!ignore) setProfile(null)
@@ -185,7 +209,14 @@ export function Providers({ children }) {
         return
       }
       getProfile(nextUser.id)
-        .then(setProfile)
+        .then((row) => {
+          setProfile(row)
+          if (row?.daily_goal_minutes) {
+            const minutes = clampGoal(row.daily_goal_minutes)
+            setDailyGoalState(minutes)
+            localStorage.setItem(GOAL_KEY, String(minutes))
+          }
+        })
         .catch(() => setProfile(null))
     })
     return () => {
@@ -197,12 +228,14 @@ export function Providers({ children }) {
   }, [])
 
   const ensureBook = useCallback(async (slug, { withSummary = false } = {}) => {
-    const current = booksRef.current.find((book) => book.slug === slug)
+    const current =
+      booksRef.current.find((book) => book.slug === slug) || fullBooksRef.current.find((book) => book.slug === slug)
     if (withSummary && current?.en?.summary?.length) return current
     if (!withSummary && current) return current
     const full = await loadBook(slug, { withSummary })
     if (!full) return current || null
-    setBooks((list) => {
+    const setter = full.kind === "full" ? setFullBooks : setBooks
+    setter((list) => {
       const index = list.findIndex((book) => book.slug === slug)
       if (index === -1) return [...list, full]
       const next = list.slice()
@@ -248,7 +281,8 @@ export function Providers({ children }) {
       const body = await response.json().catch(() => ({}))
       if (ignore || !response.ok) return
 
-      const purchased = new Set(body.purchases || [])
+      const purchased = [...new Set(body.purchases || [])]
+      const purchasedSet = new Set(purchased)
       const latest = new Map()
       for (const row of body.claims || []) {
         if (!latest.has(row.book_slug)) latest.set(row.book_slug, row)
@@ -256,17 +290,22 @@ export function Providers({ children }) {
 
       const waiting = []
       for (const row of latest.values()) {
-        if (row.status === "pending" && !purchased.has(row.book_slug)) {
+        if (row.status === "pending" && !purchasedSet.has(row.book_slug)) {
           waiting.push({ slug: row.book_slug, title: row.book_title || row.book_slug })
         }
       }
 
-      for (const item of pendingRef.current) {
-        if (purchased.has(item.slug) || latest.get(item.slug)?.status === "approved") {
-          ownBook(item.slug)
-          ensureBook(item.slug, { withSummary: true }).catch(() => {})
-          setApproval({ slug: item.slug, title: item.title })
-        }
+      const wasPending = new Set(pendingRef.current.map((item) => item.slug))
+      setOwned(() => {
+        localStorage.setItem(OWNED_KEY, JSON.stringify(purchased))
+        return purchased
+      })
+
+      for (const slug of purchased) {
+        if (!wasPending.has(slug)) continue
+        ensureBook(slug, { withSummary: true }).catch(() => {})
+        const claim = latest.get(slug)
+        setApproval({ slug, title: claim?.book_title || slug })
       }
 
       pendingRef.current = waiting
@@ -281,7 +320,7 @@ export function Providers({ children }) {
       ignore = true
       clearInterval(timer)
     }
-  }, [user, ensureBook, ownBook])
+  }, [user, ensureBook])
 
   function setLang(next) {
     setLangState(next)
@@ -322,6 +361,22 @@ export function Providers({ children }) {
     return "none"
   }
 
+  const setDailyGoal = useCallback(
+    (minutes) => {
+      const value = clampGoal(minutes)
+      setDailyGoalState(value)
+      localStorage.setItem(GOAL_KEY, String(value))
+      if (!user) return
+      window.clearTimeout(goalTimer.current)
+      goalTimer.current = window.setTimeout(() => {
+        updateProfile(user.id, { daily_goal_minutes: value })
+          .then(setProfile)
+          .catch(() => {})
+      }, 400)
+    },
+    [user]
+  )
+
   const rememberBook = useCallback((slug) => {
     if (!slug) return
     setHistory((current) => {
@@ -343,6 +398,8 @@ export function Providers({ children }) {
       pending,
       history,
       usageDays,
+      dailyGoal,
+      setDailyGoal,
       approval,
       toggleSaved,
       ownBook,
@@ -351,6 +408,7 @@ export function Providers({ children }) {
       claimStatus,
       categories,
       books,
+      fullBooks,
       banners,
       discover,
       catalogError,
@@ -373,9 +431,12 @@ export function Providers({ children }) {
       pending,
       history,
       usageDays,
+      dailyGoal,
+      setDailyGoal,
       approval,
       categories,
       books,
+      fullBooks,
       banners,
       discover,
       catalogError,
