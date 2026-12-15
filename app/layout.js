@@ -1,6 +1,8 @@
 import { Literata, Manrope, Noto_Sans_Myanmar, Padauk } from "next/font/google"
+import { JsonLd } from "@/components/JsonLd"
 import { Providers } from "@/components/Providers"
 import { Shell } from "@/components/Shell"
+import { DEFAULT_OG, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absUrl, websiteJsonLd } from "@/lib/seo"
 import "./globals.css"
 
 const ui = Manrope({ subsets: ["latin"], variable: "--font-ui" })
@@ -17,13 +19,44 @@ const myanmar = Padauk({
 })
 
 export const metadata = {
-  title: "Phat Hmat Tway",
-  description: "Read book summaries in English and Burmese, then buy the full book.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   manifest: "/manifest.webmanifest",
-  applicationName: "Phat Hmat Tway",
+  keywords: ["Phat Hmat Tway", "book summaries", "Burmese", "Myanmar", "English", "bilingual books"],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "books",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    alternateLocale: ["my_MM"],
+    url: SITE_URL,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [{ url: absUrl(DEFAULT_OG), alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [absUrl(DEFAULT_OG)],
+  },
   appleWebApp: {
     capable: true,
-    title: "Phat Hmat Tway",
+    title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -33,6 +66,9 @@ export const metadata = {
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
   },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 }
 
 export const viewport = {
@@ -53,6 +89,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        <JsonLd data={websiteJsonLd()} />
         <Providers>
           <Shell>{children}</Shell>
         </Providers>
