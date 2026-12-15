@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { loadBook, loadCatalog } from "@/lib/catalog"
-import { getProfile, isAdminUser } from "@/lib/auth"
+import { getProfile, isAdminUser, updateProfile } from "@/lib/auth"
 import { loadMaintenanceStatus } from "@/lib/maintenance"
 import { supabase } from "@/src/lib/supabase"
 
@@ -15,6 +15,12 @@ const OWNED_KEY = "phm-owned"
 const PENDING_KEY = "phm-pending"
 const HISTORY_KEY = "phm-history"
 const USAGE_KEY = "phm-usage-days"
+const GOAL_KEY = "phm-daily-goal"
+
+function clampGoal(value) {
+  const minutes = Math.round(Number(value) || 15)
+  return Math.max(1, Math.min(240, minutes))
+}
 
 function yangonDay() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -68,8 +74,10 @@ export function Providers({ children }) {
   const [pending, setPending] = useState([])
   const [history, setHistory] = useState([])
   const [usageDays, setUsageDays] = useState({})
+  const [dailyGoal, setDailyGoalState] = useState(15)
   const [approval, setApproval] = useState(null)
   const pendingRef = useRef([])
+  const goalTimer = useRef(0)
   const [ready, setReady] = useState(false)
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
@@ -101,6 +109,8 @@ export function Providers({ children }) {
     setPending(readPending())
     setHistory(readList(HISTORY_KEY))
     setUsageDays(readUsageMap())
+    const storedGoal = clampGoal(localStorage.getItem(GOAL_KEY) || 15)
+    setDailyGoalState(storedGoal)
     let visitorKey = localStorage.getItem("phm-vid")
     if (!visitorKey) {
       visitorKey = crypto.randomUUID().replace(/-/g, "").slice(0, 32)
@@ -159,7 +169,14 @@ export function Providers({ children }) {
       if (nextUser) {
         getProfile(nextUser.id)
           .then((row) => {
-            if (!ignore) setProfile(row)
+            if (!ignore) {
+              setProfile(row)
+              if (row?.daily_goal_minutes) {
+                const minutes = clampGoal(row.daily_goal_minutes)
+                setDailyGoalState(minutes)
+                localStorage.setItem(GOAL_KEY, String(minutes))
+              }
+            }
           })
           .catch(() => {
             if (!ignore) setProfile(null)
@@ -186,7 +203,14 @@ export function Providers({ children }) {
         return
       }
       getProfile(nextUser.id)
-        .then(setProfile)
+        .then((row) => {
+          setProfile(row)
+          if (row?.daily_goal_minutes) {
+            const minutes = clampGoal(row.daily_goal_minutes)
+            setDailyGoalState(minutes)
+            localStorage.setItem(GOAL_KEY, String(minutes))
+          }
+        })
         .catch(() => setProfile(null))
     })
     return () => {
@@ -323,6 +347,22 @@ export function Providers({ children }) {
     return "none"
   }
 
+  const setDailyGoal = useCallback(
+    (minutes) => {
+      const value = clampGoal(minutes)
+      setDailyGoalState(value)
+      localStorage.setItem(GOAL_KEY, String(value))
+      if (!user) return
+      window.clearTimeout(goalTimer.current)
+      goalTimer.current = window.setTimeout(() => {
+        updateProfile(user.id, { daily_goal_minutes: value })
+          .then(setProfile)
+          .catch(() => {})
+      }, 400)
+    },
+    [user]
+  )
+
   const rememberBook = useCallback((slug) => {
     if (!slug) return
     setHistory((current) => {
@@ -344,6 +384,8 @@ export function Providers({ children }) {
       pending,
       history,
       usageDays,
+      dailyGoal,
+      setDailyGoal,
       approval,
       toggleSaved,
       ownBook,
@@ -374,6 +416,8 @@ export function Providers({ children }) {
       pending,
       history,
       usageDays,
+      dailyGoal,
+      setDailyGoal,
       approval,
       categories,
       books,

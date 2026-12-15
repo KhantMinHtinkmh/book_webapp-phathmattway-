@@ -2441,6 +2441,46 @@ button { cursor: pointer; }
   background: #e8c547;
   transform: translateX(-50%);
 }
+.me-goal-label { margin: 8px 0 6px; color: var(--muted); font-size: 13px; }
+.me-goal-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.me-goal-presets button {
+  min-width: 44px;
+  border: 1px solid var(--line);
+  background: var(--chip-bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+.me-goal-presets button.on {
+  background: #e8c547;
+  color: #111;
+  border-color: #e8c547;
+}
+.me-goal-custom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.me-goal-custom input {
+  width: 88px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
 .me-streak { margin: 10px 0 0; text-align: left; }
 .me-pair {
   display: grid;
