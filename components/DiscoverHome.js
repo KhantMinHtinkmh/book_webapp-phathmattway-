@@ -79,23 +79,25 @@ export function DiscoverHome() {
 
       <section className="discover-block">
         <h2>{t(lang, "categories")}</h2>
-        <div className="discover-cats">
-          {catList.map((category, index) => {
-            const [from, to] = CAT_TONES[index % CAT_TONES.length]
-            return (
-              <Link
-                key={category.slug}
-                href={`/category/${category.slug}`}
-                className="discover-cat"
-                style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
-              >
-                <strong>
-                  {category.icon ? `${category.icon} ` : ""}
-                  {category[lang]}
-                </strong>
-              </Link>
-            )
-          })}
+        <div className="discover-cats-wrap">
+          <div className="discover-cats">
+            {catList.map((category, index) => {
+              const [from, to] = CAT_TONES[index % CAT_TONES.length]
+              return (
+                <Link
+                  key={category.slug}
+                  href={`/category/${category.slug}`}
+                  className="discover-cat"
+                  style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+                >
+                  <strong>
+                    {category.icon ? `${category.icon} ` : ""}
+                    {category[lang]}
+                  </strong>
+                </Link>
+              )
+            })}
+          </div>
         </div>
       </section>
 
