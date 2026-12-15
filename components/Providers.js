@@ -13,6 +13,26 @@ const THEME_KEY = "phm-theme"
 const LIBRARY_KEY = "phm-library"
 const OWNED_KEY = "phm-owned"
 const PENDING_KEY = "phm-pending"
+const HISTORY_KEY = "phm-history"
+const USAGE_KEY = "phm-usage-days"
+
+function yangonDay() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Yangon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date())
+}
+
+function readUsageMap() {
+  try {
+    const value = JSON.parse(localStorage.getItem(USAGE_KEY) || "{}")
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {}
+  } catch {
+    return {}
+  }
+}
 
 function readList(key) {
   try {
@@ -46,6 +66,8 @@ export function Providers({ children }) {
   const [library, setLibrary] = useState([])
   const [owned, setOwned] = useState([])
   const [pending, setPending] = useState([])
+  const [history, setHistory] = useState([])
+  const [usageDays, setUsageDays] = useState({})
   const [approval, setApproval] = useState(null)
   const pendingRef = useRef([])
   const [ready, setReady] = useState(false)
@@ -76,16 +98,33 @@ export function Providers({ children }) {
     setLibrary(readList(LIBRARY_KEY))
     setOwned(readList(OWNED_KEY))
     setPending(readPending())
+    setHistory(readList(HISTORY_KEY))
+    setUsageDays(readUsageMap())
     let visitorKey = localStorage.getItem("phm-vid")
     if (!visitorKey) {
       visitorKey = crypto.randomUUID().replace(/-/g, "").slice(0, 32)
       localStorage.setItem("phm-vid", visitorKey)
     }
-    fetch("/api/visit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ visitorKey }),
-    }).catch(() => {})
+    function ping(minutes = 1) {
+      const map = readUsageMap()
+      const day = yangonDay()
+      map[day] = Math.min(180, (Number(map[day]) || 0) + minutes)
+      localStorage.setItem(USAGE_KEY, JSON.stringify(map))
+      setUsageDays(map)
+      fetch("/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitorKey, minutes }),
+      }).catch(() => {})
+    }
+    ping(1)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") ping(1)
+    }, 60000)
+    const onVis = () => {
+      if (document.visibilityState === "visible") ping(1)
+    }
+    document.addEventListener("visibilitychange", onVis)
     loadCatalog()
       .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners, discover: nextDiscover }) => {
         setCategories(nextCategories)
@@ -152,6 +191,8 @@ export function Providers({ children }) {
     return () => {
       ignore = true
       listener.subscription.unsubscribe()
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", onVis)
     }
   }, [])
 
@@ -281,6 +322,15 @@ export function Providers({ children }) {
     return "none"
   }
 
+  const rememberBook = useCallback((slug) => {
+    if (!slug) return
+    setHistory((current) => {
+      const next = [slug, ...current.filter((item) => item !== slug)].slice(0, 40)
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+
   const value = useMemo(
     () => ({
       lang,
@@ -291,6 +341,8 @@ export function Providers({ children }) {
       library,
       owned,
       pending,
+      history,
+      usageDays,
       approval,
       toggleSaved,
       ownBook,
@@ -303,6 +355,7 @@ export function Providers({ children }) {
       discover,
       catalogError,
       ensureBook,
+      rememberBook,
       user,
       profile,
       setProfile,
@@ -318,6 +371,8 @@ export function Providers({ children }) {
       library,
       owned,
       pending,
+      history,
+      usageDays,
       approval,
       categories,
       books,
@@ -325,6 +380,7 @@ export function Providers({ children }) {
       discover,
       catalogError,
       ensureBook,
+      rememberBook,
       ownBook,
       user,
       profile,

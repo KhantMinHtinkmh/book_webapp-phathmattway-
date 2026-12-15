@@ -1,151 +1,160 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
 import { Avatar } from "@/components/Avatar"
-import { InstallPanel } from "@/components/InstallPanel"
-import { signOutUser, updateProfile, uploadAvatar } from "@/lib/auth"
 import { t } from "@/lib/i18n"
-import { toUnicode } from "@/lib/myanmar"
 import { useApp } from "@/components/Providers"
 
+const GOAL = 5
+const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"]
+
+function yangonParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Yangon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "short",
+  }).formatToParts(date)
+  const get = (type) => parts.find((part) => part.type === type)?.value
+  return {
+    day: `${get("year")}-${get("month")}-${get("day")}`,
+    weekday: get("weekday"),
+  }
+}
+
+function weekdayIndex(date) {
+  const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+  return map[yangonParts(date).weekday] || 0
+}
+
+function streakFrom(usageDays) {
+  let count = 0
+  const now = new Date()
+  for (let i = 0; i < 60; i += 1) {
+    const d = new Date(now)
+    d.setDate(now.getDate() - i)
+    const key = yangonParts(d).day
+    if ((Number(usageDays[key]) || 0) > 0) count += 1
+    else if (i > 0) break
+  }
+  return count
+}
+
 export default function ProfilePage() {
-  const { lang, setLang, theme, setTheme, library, owned, user, profile, setProfile } = useApp()
-  const fileRef = useRef(null)
-  const [name, setName] = useState("")
-  const [notice, setNotice] = useState("")
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (profile?.display_name) setName(profile.display_name)
-  }, [profile])
-
-  const displayName = profile?.display_name || ""
-
-  async function saveName(event) {
-    event.preventDefault()
-    if (!user) return
-    setBusy(true)
-    setError("")
-    try {
-      const next = await updateProfile(user.id, { display_name: name.trim() })
-      setProfile(next)
-      setNotice(t(lang, "profileSaved"))
-    } catch (nextError) {
-      setError(nextError.message || t(lang, "authError"))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function changeAvatar(event) {
-    const file = event.target.files?.[0]
-    if (!file || !user) return
-    setBusy(true)
-    setError("")
-    try {
-      const avatarUrl = await uploadAvatar(user.id, file)
-      const next = await updateProfile(user.id, { avatar_url: avatarUrl })
-      setProfile(next)
-      setNotice(t(lang, "profileSaved"))
-    } catch (nextError) {
-      setError(nextError.message || t(lang, "authError"))
-    } finally {
-      setBusy(false)
-      event.target.value = ""
-    }
-  }
-
-  async function logout() {
-    await signOutUser()
-  }
+  const { lang, library, owned, user, profile, usageDays, books, categories } = useApp()
+  const today = yangonParts().day
+  const minutes = Number(usageDays[today]) || 0
+  const progress = Math.min(1, minutes / GOAL)
+  const todayIndex = weekdayIndex()
+  const week = WEEKDAYS.map((label, index) => {
+    const offset = index - todayIndex
+    const d = new Date()
+    d.setDate(d.getDate() + offset)
+    const key = yangonParts(d).day
+    return { label, on: index === todayIndex, active: (Number(usageDays[key]) || 0) > 0 }
+  })
+  const streak = streakFrom(usageDays)
+  const focus = categories.filter((category) =>
+    books.some((book) => book.category === category.slug && (owned.includes(book.slug) || library.includes(book.slug)))
+  )
+  const weekMinutes = week.reduce((sum, day, index) => {
+    const offset = index - todayIndex
+    const d = new Date()
+    d.setDate(d.getDate() + offset)
+    return sum + (Number(usageDays[yangonParts(d).day]) || 0)
+  }, 0)
 
   return (
-    <div className="page">
-      <h1>{t(lang, "profile")}</h1>
-      {user ? (
-        <section className="panel profile-card">
-          <Avatar profile={profile} user={user} size={88} />
+    <div className="page me-page">
+      <header className="me-top">
+        <Link href={user ? "/profile/settings" : "/login?next=/profile"} className="me-user">
+          <Avatar profile={profile} user={user} size={44} />
+          <strong>{user ? profile?.display_name || user.email : t(lang, "logIn")}</strong>
+        </Link>
+        <Link href="/profile/settings" aria-label={t(lang, "appearance")}>
+          <GearIcon />
+        </Link>
+      </header>
+
+      <section className="me-card me-goal">
+        <h2>{t(lang, "dailyGoals")}</h2>
+        <p className="muted">{t(lang, "dailyGoalsHint")}</p>
+        <div className="me-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="46" />
+            <circle cx="60" cy="60" r="46" style={{ strokeDasharray: `${progress * 289} 289` }} />
+          </svg>
           <div>
-            <p className="profile-name">{displayName || user.email}</p>
-            <p className="muted">{user.email}</p>
-            <button type="button" className="choice" onClick={() => fileRef.current?.click()} disabled={busy}>
-              {t(lang, "changePhoto")}
-            </button>
-            <input ref={fileRef} className="file-hidden" type="file" accept="image/*" onChange={changeAvatar} />
+            <strong>{minutes}</strong>
+            <span>
+              {t(lang, "ofGoal")} {GOAL} {t(lang, "minutes")}
+            </span>
           </div>
-        </section>
-      ) : (
-        <section className="panel">
-          <p>{t(lang, "needLogin")}</p>
-          <div className="choice-row">
-            <Link href="/login" className="choice on">
-              {t(lang, "logIn")}
-            </Link>
-            <Link href="/signup" className="choice">
-              {t(lang, "signUp")}
-            </Link>
-          </div>
-        </section>
-      )}
-
-      {user ? (
-        <form className="auth-form" onSubmit={saveName}>
-          <label>
-            {t(lang, "displayName")}
-            <input
-              value={name}
-              onChange={(event) => setName(toUnicode(event.target.value))}
-              placeholder={displayName}
-            />
-          </label>
-          {error ? <p className="voice-note">{error}</p> : null}
-          {notice ? <p className="muted">{notice}</p> : null}
-          <button type="submit" className="choice on" disabled={busy}>
-            {t(lang, "saveProfile")}
-          </button>
-          <button type="button" className="choice" onClick={logout}>
-            {t(lang, "logOut")}
-          </button>
-        </form>
-      ) : null}
-
-      <InstallPanel />
-
-      <section className="panel">
-        <h2>{t(lang, "appearance")}</h2>
-        <div className="choice-row">
-          <button type="button" className={theme === "light" ? "choice on" : "choice"} onClick={() => setTheme("light")}>
-            {t(lang, "lightMode")}
-          </button>
-          <button type="button" className={theme === "dark" ? "choice on" : "choice"} onClick={() => setTheme("dark")}>
-            {t(lang, "darkMode")}
-          </button>
         </div>
+        <div className="me-week">
+          {week.map((day, index) => (
+            <span key={`${day.label}-${index}`} className={day.on ? "on" : ""}>
+              {day.label}
+              {day.active ? <i /> : null}
+            </span>
+          ))}
+        </div>
+        <p className="me-streak">
+          🔥 {streak > 0 ? t(lang, "streakDays").replace("{n}", String(streak)) : t(lang, "startStreak")}
+        </p>
       </section>
-      <section className="panel">
-        <h2>{t(lang, "language")}</h2>
-        <div className="choice-row">
-          <button type="button" className={lang === "en" ? "choice on" : "choice"} onClick={() => setLang("en")}>
-            {t(lang, "english")}
-          </button>
-          <button type="button" className={lang === "my" ? "choice on" : "choice"} onClick={() => setLang("my")}>
-            {t(lang, "burmese")}
-          </button>
+
+      <div className="me-pair">
+        <div className="me-card">
+          <span>{t(lang, "timeOfUse")}</span>
+          <strong>
+            {minutes} {t(lang, "minutes")}
+          </strong>
         </div>
-      </section>
-      <section className="stats">
-        <div>
-          <strong>{library.length}</strong>
-          <span>{t(lang, "savedSection")}</span>
+        <div className="me-card">
+          <span>{t(lang, "finished")}</span>
+          <strong>
+            {owned.length} {t(lang, "libSummaries")}
+          </strong>
         </div>
-        <div>
-          <strong>{owned.length}</strong>
-          <span>{t(lang, "owned")}</span>
+      </div>
+
+      <Link href="/library/finished" className="me-row">
+        <span>🏅 {t(lang, "badges")}</span>
+        <div className="me-badges">
+          <i className={owned.length ? "on" : ""} />
+          <i className={library.length ? "on" : ""} />
+          <i className={minutes >= GOAL ? "on" : ""} />
         </div>
-      </section>
-      <p className="about">{t(lang, "about")}</p>
+        <b>›</b>
+      </Link>
+      <Link href="/profile/settings" className="me-row">
+        <span>📋 {t(lang, "weeklyReport")}</span>
+        <em>
+          {weekMinutes} {t(lang, "minutes")}
+        </em>
+        <b>›</b>
+      </Link>
+      <Link href="/categories" className="me-row">
+        <span>▣ {t(lang, "focusAreas")}</span>
+        <em>{focus.length ? focus.map((item) => item[lang]).join(" · ") : t(lang, "focusEmpty")}</em>
+        <b>›</b>
+      </Link>
     </div>
+  )
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 3.5l1.2 2.2 2.5-.3 1 2.3 2.3 1-.3 2.5 2.2 1.2-2.2 1.2.3 2.5-2.3 1-1 2.3-2.5-.3L12 20.5l-1.2-2.2-2.5.3-1-2.3-2.3-1 .3-2.5L3.5 12l2.2-1.2-.3-2.5 2.3-1 1-2.3 2.5.3z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
   )
 }
