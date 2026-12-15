@@ -4,7 +4,6 @@
   "catalogError": "The catalog could not be loaded. Check the database connection.",
   "brandMy": "Phat Hmat Tway",
   "tagline": "Read a summary. Then buy the book.",
-  "heroSub": "Short bilingual summaries of ideas that matter. Open a cover, read a chapter, then buy the full book if you want the whole story.",
   "mustRead": "Must-read",
   "quotesHint": "A few lines worth keeping. Admins can add more from the dashboard.",
   "quotesEmpty": "No quotes yet.",

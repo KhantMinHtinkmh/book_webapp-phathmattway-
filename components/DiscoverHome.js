@@ -30,11 +30,6 @@ export function DiscoverHome() {
 
   return (
     <div className="discover">
-      <section className="desk-hero">
-        <p className="eyebrow">Phat Hmat Tway</p>
-        <h1>{t(lang, "tagline")}</h1>
-        <p>{t(lang, "heroSub")}</p>
-      </section>
       <header className="discover-top">
         <h1>{t(lang, "discover")}</h1>
         <div className="discover-tools">
