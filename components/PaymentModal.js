@@ -50,8 +50,12 @@ export function PaymentModal({ lang, book, purchased = false, user, onClose, onA
         body,
       })
       const payload = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(payload.error || t(lang, "paySendFailed"))
-      markPending(book.slug, book[lang].title)
+      if (!response.ok) {
+        throw new Error(
+          /telegram|admin/i.test(payload.error || "") ? t(lang, "payNotifyFailed") : payload.error || t(lang, "paySendFailed")
+        )
+      }
+      if (payload.status === "pending") markPending(book.slug, book[lang].title)
     } catch (err) {
       setError(err.message)
     } finally {

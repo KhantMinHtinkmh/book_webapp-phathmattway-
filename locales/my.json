@@ -134,6 +134,7 @@
   "payNeedImage": "Screenshot ပုံ ရွေးပါ။",
   "payNeedLogin": "Screenshot ပို့ရန် အကောင့် ဝင်ပါ။",
   "paySendFailed": "Screenshot မပို့နိုင်ပါ။ ထပ်ကြိုးစားပါ။",
+  "payNotifyFailed": "Admin Telegram သို့ ပြေစာ မရောက်ပါ။ Bot ချိတ်ပြီး ထပ်ပို့ပါ။ သင့်ကို အတည်မပြုရသေးပါ။",
   "payWaitingTitle": "အက်ဒမင် စောင့်နေသည်",
   "payWaitingBody": "Screenshot ကို Telegram သို့ ပို့ပြီးပါပြီ။ Approve နှိပ်ရင် ဤစာအုပ် သင့်အကောင့်တွင် ရှိမည်။",
   "payWaitingBg": "Done နှိပ်ပြီး အက်ပ်ကို ဆက်သုံးနိုင်သည်။ နောက်ကွယ်မှ စောင့်ပြီး Library တွင် Pending ပြထားမည်။",

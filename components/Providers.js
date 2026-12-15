@@ -97,7 +97,9 @@ export function Providers({ children }) {
   const [authReady, setAuthReady] = useState(false)
   const [maintenance, setMaintenance] = useState({ flags: {}, onAllowList: false, allowedFeatures: [] })
   const booksRef = useRef([])
+  const ownedRef = useRef([])
   booksRef.current = books
+  ownedRef.current = owned
 
   useEffect(() => {
     const stored = localStorage.getItem(LANG_KEY)
@@ -273,7 +275,8 @@ export function Providers({ children }) {
       const body = await response.json().catch(() => ({}))
       if (ignore || !response.ok) return
 
-      const purchased = new Set(body.purchases || [])
+      const purchased = [...new Set(body.purchases || [])]
+      const purchasedSet = new Set(purchased)
       const latest = new Map()
       for (const row of body.claims || []) {
         if (!latest.has(row.book_slug)) latest.set(row.book_slug, row)
@@ -281,17 +284,22 @@ export function Providers({ children }) {
 
       const waiting = []
       for (const row of latest.values()) {
-        if (row.status === "pending" && !purchased.has(row.book_slug)) {
+        if (row.status === "pending" && !purchasedSet.has(row.book_slug)) {
           waiting.push({ slug: row.book_slug, title: row.book_title || row.book_slug })
         }
       }
 
-      for (const item of pendingRef.current) {
-        if (purchased.has(item.slug) || latest.get(item.slug)?.status === "approved") {
-          ownBook(item.slug)
-          ensureBook(item.slug, { withSummary: true }).catch(() => {})
-          setApproval({ slug: item.slug, title: item.title })
-        }
+      const wasPending = new Set(pendingRef.current.map((item) => item.slug))
+      setOwned(() => {
+        localStorage.setItem(OWNED_KEY, JSON.stringify(purchased))
+        return purchased
+      })
+
+      for (const slug of purchased) {
+        if (!wasPending.has(slug)) continue
+        ensureBook(slug, { withSummary: true }).catch(() => {})
+        const claim = latest.get(slug)
+        setApproval({ slug, title: claim?.book_title || slug })
       }
 
       pendingRef.current = waiting
@@ -306,7 +314,7 @@ export function Providers({ children }) {
       ignore = true
       clearInterval(timer)
     }
-  }, [user, ensureBook, ownBook])
+  }, [user, ensureBook])
 
   function setLang(next) {
     setLangState(next)

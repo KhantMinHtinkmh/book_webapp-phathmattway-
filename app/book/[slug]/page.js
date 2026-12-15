@@ -14,7 +14,7 @@ import { isFeatureBlocked } from "@/lib/maintenance"
 export default function BookPage() {
   const { slug } = useParams()
   const router = useRouter()
-  const { lang, owned, pending, ownBook, books, ready, ensureBook, rememberBook, user, authReady, maintenance } = useApp()
+  const { lang, owned, pending, books, ready, ensureBook, rememberBook, user, authReady, maintenance } = useApp()
   const checkoutBlocked = isFeatureBlocked(maintenance, "checkout")
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
@@ -143,7 +143,6 @@ export default function BookPage() {
           purchased={owned.includes(book.slug)}
           onClose={() => setPayOpen(false)}
           onApproved={async () => {
-            ownBook(book.slug)
             const full = await ensureBook(book.slug, { withSummary: Boolean(user) })
             if (full) setBook(full)
             return full || book

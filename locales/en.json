@@ -134,6 +134,7 @@
   "payNeedImage": "Choose a screenshot image.",
   "payNeedLogin": "Log in to send a payment screenshot.",
   "paySendFailed": "Could not send the screenshot. Try again.",
+  "payNotifyFailed": "The receipt was not sent to admin Telegram. Pair the bot and try again. You are not approved yet.",
   "payWaitingTitle": "Waiting for admin",
   "payWaitingBody": "Your screenshot was sent on Telegram. When the admin taps Approve, this book is yours.",
   "payWaitingBg": "You can tap Done and keep using the app. We will keep waiting in the background and show this book as pending in Library.",
