@@ -32,14 +32,6 @@ export function DiscoverHome() {
     <div className="discover">
       <header className="discover-top">
         <h1>{t(lang, "discover")}</h1>
-        <div className="discover-tools">
-          <Link href="/library" aria-label={t(lang, "library")}>
-            <BellIcon />
-          </Link>
-          <Link href="/search" aria-label={t(lang, "search")}>
-            <SearchIcon />
-          </Link>
-        </div>
       </header>
 
       <section className="discover-block">
@@ -220,21 +212,5 @@ function CoverTile({ book, lang }) {
         {book.minutes} {t(lang, "minutes")}
       </em>
     </Link>
-  )
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0-6 6v3.2L4 15v1h16v-1l-2-2.8V9a6 6 0 0 0-6-6zm0 18a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 21z" />
-    </svg>
-  )
-}
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="M16 16l5 5" />
-    </svg>
   )
 }

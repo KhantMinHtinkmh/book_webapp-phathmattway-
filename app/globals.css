@@ -2478,7 +2478,9 @@ button { cursor: pointer; }
 .path-card, .collection-card, .rank-card { min-width: 0; }
 
 @media (max-width: 899px) {
-  .app:has(.discover) .brand,
+  .app:has(.discover) .site-head {
+    display: none;
+  }
   .app:has(.lib-page) .brand,
   .app:has(.me-page) .brand {
     position: absolute;
@@ -2487,7 +2489,6 @@ button { cursor: pointer; }
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .app:has(.discover) .site-head,
   .app:has(.lib-page) .site-head,
   .app:has(.me-page) .site-head {
     justify-content: flex-end;
