@@ -12,6 +12,7 @@ export default function DownloadsPage() {
       title={t(lang, "download")}
       empty={t(lang, "emptyDownloads")}
       books={list}
+      hrefFor={(book) => `/library/read/${book.slug}`}
     />
   )
 }

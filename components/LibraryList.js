@@ -11,7 +11,7 @@ export function booksFromSlugs(books, slugs) {
     .filter(Boolean)
 }
 
-export function LibraryList({ title, empty, emptyHint, books, action }) {
+export function LibraryList({ title, empty, emptyHint, books, action, hrefFor }) {
   const { lang } = useApp()
   return (
     <div className="page lib-page">
@@ -28,7 +28,11 @@ export function LibraryList({ title, empty, emptyHint, books, action }) {
           {action}
         </div>
       ) : (
-        <div className="shelf-grid">{books.map((book) => <BookCard key={book.slug} book={book} />)}</div>
+        <div className="shelf-grid">
+          {books.map((book) => (
+            <BookCard key={book.slug} book={book} href={hrefFor ? hrefFor(book) : undefined} />
+          ))}
+        </div>
       )}
     </div>
   )

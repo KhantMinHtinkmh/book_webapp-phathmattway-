@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
-import { downloadPurchasedBook } from "@/lib/download-book"
 import { Cover } from "@/components/Cover"
 import { PaymentModal } from "@/components/PaymentModal"
 import { ChapterReader } from "@/components/ChapterReader"
@@ -89,22 +88,19 @@ export default function BookPage() {
             {book.minutes} {t(lang, "minutes")}
             {text.collection ? ` · ${text.collection}` : ""}
           </p>
-          <button type="button" className="buy" onClick={() => setPayOpen(true)}>
-            {owned.includes(book.slug)
-              ? t(lang, "owned")
-              : pending.some((item) => item.slug === book.slug)
-                ? t(lang, "pendingChip")
-                : t(lang, "buy")}
-          </button>
           {owned.includes(book.slug) && book.hasEpub ? (
-            <button
-              type="button"
-              className="buy-ghost"
-              onClick={() => downloadPurchasedBook(book, lang, user)}
-            >
-              {t(lang, "downloadEpub")}
+            <Link href={`/library/read/${book.slug}`} className="buy">
+              {t(lang, "readInApp")}
+            </Link>
+          ) : (
+            <button type="button" className="buy" onClick={() => setPayOpen(true)}>
+              {owned.includes(book.slug)
+                ? t(lang, "owned")
+                : pending.some((item) => item.slug === book.slug)
+                  ? t(lang, "pendingChip")
+                  : t(lang, "buy")}
             </button>
-          ) : null}
+          )}
         </div>
       </div>
       {canRead ? (

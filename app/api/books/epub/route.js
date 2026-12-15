@@ -34,12 +34,13 @@ export async function GET(request) {
     const { data, error } = await client.storage.from("book-files").download(book.epub_path)
     if (error || !data) return NextResponse.json({ error: error?.message || "Download failed" }, { status: 404 })
 
-    const filename = `${book.slug || "book"}.epub`
     return new NextResponse(data, {
       headers: {
         "Content-Type": "application/epub+zip",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": "inline",
         "Cache-Control": "private, no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
       },
     })
   } catch (error) {
