@@ -107,7 +107,7 @@ export default function AdminBookEditPage() {
       price_mmk: Number(form.price_mmk) || 25000,
       featured: Boolean(form.featured),
       published: Boolean(form.published),
-      cover_url: form.cover_url || null,
+      cover_url: form.cover_url || "",
     }
   }
 
