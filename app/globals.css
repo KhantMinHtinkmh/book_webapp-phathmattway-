@@ -1970,13 +1970,13 @@ button { cursor: pointer; }
     width: 100%;
     margin: 16px 0 20px;
   }
-  .home-banner {
-    width: calc(100% + 56px);
-    margin: 0 -28px 28px;
-    border-radius: 0;
+  .discover .home-banner {
+    width: 100%;
+    margin: 0 0 28px;
+    border-radius: 22px;
   }
-  .home-banner-track {
-    height: min(42vw, 440px);
+  .discover .home-banner-track {
+    height: clamp(200px, 28vw, 320px);
   }
   .home-banner-copy {
     left: 40px;

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { Cover } from "@/components/Cover"
+import { HomeBanner } from "@/components/HomeBanner"
 import { t } from "@/lib/i18n"
 import { useApp } from "@/components/Providers"
 
@@ -16,7 +17,7 @@ const CAT_TONES = [
 ]
 
 export function DiscoverHome() {
-  const { lang, categories, discover, owned, books } = useApp()
+  const { lang, categories, discover, books } = useApp()
   const [quoteIndex, setQuoteIndex] = useState(0)
   const quotes = discover.quotes || []
   const quote = quotes[quoteIndex]
@@ -34,30 +35,7 @@ export function DiscoverHome() {
         <h1>{t(lang, "discover")}</h1>
       </header>
 
-      <section className="discover-block">
-        <div className="discover-head">
-          <h2>{t(lang, "ongoingPaths")}</h2>
-          <Link href="/paths">{t(lang, "seeAll")}</Link>
-        </div>
-        <div className="discover-scroll">
-          {(discover.paths || []).map((path) => {
-            const total = path.books.length
-            const done = path.books.filter((book) => owned.includes(book.slug)).length
-            return (
-              <Link key={path.slug} href={`/path/${path.slug}`} className="path-card">
-                <div className="path-card-art" style={{ background: path.accent || "#5b6cff" }}>
-                  {path.image_url ? <img src={path.image_url} alt="" /> : null}
-                </div>
-                <p className="path-progress">
-                  {done}/{total || 0} {t(lang, "pathBooks")}
-                </p>
-                <strong>{path.title}</strong>
-                <span>{path.subtitle}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </section>
+      <HomeBanner />
 
       <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "forYou")}</h2>
