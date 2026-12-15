@@ -20,7 +20,7 @@ export function DiscoverHome() {
   const [quoteIndex, setQuoteIndex] = useState(0)
   const quotes = discover.quotes || []
   const quote = quotes[quoteIndex]
-  const catList = categories.slice(0, 8)
+  const catList = categories
 
   const mustRead = (discover.weeklyNew || []).length
     ? discover.weeklyNew
