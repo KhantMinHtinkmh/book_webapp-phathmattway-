@@ -16,7 +16,7 @@ export default function SearchPage() {
 }
 
 function SearchForm() {
-  const { lang, books, ready } = useApp()
+  const { lang, books, fullBooks, ready } = useApp()
   const params = useSearchParams()
   const [query, setQuery] = useState(params.get("q") || "")
 
@@ -26,12 +26,13 @@ function SearchForm() {
 
   const results = useMemo(() => {
     const needle = toUnicode(query).trim().toLowerCase()
-    if (!needle) return books
-    return books.filter((book) => {
+    const pool = [...(books || []), ...(fullBooks || [])]
+    if (!needle) return pool
+    return pool.filter((book) => {
       const haystack = [book.en.title, book.en.author, book.my.title, book.my.author].join(" ").toLowerCase()
       return haystack.includes(needle)
     })
-  }, [query, books])
+  }, [query, books, fullBooks])
 
   return (
     <div className="page">

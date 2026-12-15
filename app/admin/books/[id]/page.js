@@ -12,7 +12,6 @@ import {
   slugFromTitle,
   updateAdminBook,
   uploadBookCover,
-  uploadBookEpub,
 } from "@/lib/admin"
 import { notifyCatalogChange } from "@/lib/notify-admin"
 import { emptyChapter, ensureChapterCount, parseChapters, serializeChapters } from "@/lib/chapters"
@@ -34,7 +33,6 @@ const empty = {
   price_mmk: 25000,
   featured: false,
   published: true,
-  epub_path: "",
   cover_url: "",
 }
 
@@ -51,7 +49,6 @@ export default function AdminBookEditPage() {
   const [savedPublished, setSavedPublished] = useState(true)
   const [chapters, setChapters] = useState(() => ensureChapterCount([], 5))
   const [chapterIndex, setChapterIndex] = useState(0)
-  const [epubFile, setEpubFile] = useState(null)
   const [coverFile, setCoverFile] = useState(null)
   const [coverPreview, setCoverPreview] = useState("")
 
@@ -74,7 +71,6 @@ export default function AdminBookEditPage() {
           description: toUnicode(row.description || ""),
           author_bio: toUnicode(row.author_bio || ""),
           summary: row.summary || "",
-          epub_path: row.epub_path || "",
           cover_url: row.cover_url || "",
           read_time: row.read_time || 15,
           price_mmk: row.price_mmk || 25000,
@@ -111,6 +107,7 @@ export default function AdminBookEditPage() {
       featured: Boolean(form.featured),
       published: Boolean(form.published),
       cover_url: form.cover_url || "",
+      kind: "summary",
     }
   }
 
@@ -129,14 +126,12 @@ export default function AdminBookEditPage() {
         const created = await createAdminBook(payload())
         const extras = {}
         if (coverFile && created?.slug) extras.cover_url = await uploadBookCover(created.slug, coverFile)
-        if (epubFile && created?.slug) extras.epub_path = await uploadBookEpub(created.slug, epubFile)
         if (Object.keys(extras).length) await updateAdminBook(created.id, extras)
         router.replace(`/admin/books/${created.id}`)
         return
       }
       const next = payload()
       if (coverFile && next.slug) next.cover_url = await uploadBookCover(next.slug, coverFile)
-      if (epubFile && next.slug) next.epub_path = await uploadBookEpub(next.slug, epubFile)
       await updateAdminBook(id, next)
       if (Number(next.price_mmk) !== Number(savedPrice)) {
         await notifyCatalogChange({ kind: "price", title: next.title, from: savedPrice, to: next.price_mmk })
@@ -255,25 +250,6 @@ export default function AdminBookEditPage() {
           {t(lang, "minutes")}
           <input type="number" min="1" value={form.read_time} onChange={(event) => setField("read_time", event.target.value)} />
         </label>
-        <label>
-          {t(lang, "price")}
-          <input type="number" min="0" value={form.price_mmk} onChange={(event) => setField("price_mmk", event.target.value)} />
-        </label>
-        <label>
-          {t(lang, "adminEpub")}
-          <input
-            type="file"
-            accept=".epub,application/epub+zip"
-            onChange={(event) => setEpubFile(event.target.files?.[0] || null)}
-          />
-        </label>
-        <p className="admin-copy">
-          {epubFile
-            ? epubFile.name
-            : form.epub_path
-              ? t(lang, "adminEpubReady")
-              : t(lang, "adminEpubHint")}
-        </p>
         <div className="admin-chapter-block">
           <p className="admin-copy">{t(lang, "adminChaptersHint")}</p>
           <div className="chapter-tabs" role="tablist" aria-label={t(lang, "chapter")}>

@@ -7,9 +7,8 @@ import { formatKs } from "@/lib/download-book"
 import { useApp } from "@/components/Providers"
 
 export default function FullBooksPage() {
-  const { lang, discover, books, owned, ready } = useApp()
-  const curated = discover.fullBooks || []
-  const list = curated.length ? curated : (books || []).filter((book) => book.hasEpub)
+  const { lang, discover, owned, ready } = useApp()
+  const list = discover.fullBooks || []
 
   return (
     <div className="page full-books-page">
@@ -22,7 +21,7 @@ export default function FullBooksPage() {
           const mine = owned.includes(book.slug) && book.hasEpub
           return (
             <div key={book.slug} className="full-book-tile">
-              <BookCard book={book} href={mine ? `/library/read/${book.slug}` : `/book/${book.slug}`} />
+              <BookCard book={book} href={mine ? `/library/read/${book.slug}` : `/full-books/${book.slug}`} />
               <p className="full-book-meta">
                 {mine ? t(lang, "readInApp") : formatKs(book.price ?? book.priceKs)}
               </p>

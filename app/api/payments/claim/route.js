@@ -78,8 +78,9 @@ export async function POST(request) {
 
     const { data: book, error: bookError } = await client
       .from("books")
-      .select("id, slug, title, price_mmk")
+      .select("id, slug, title, price_mmk, kind")
       .eq("slug", slug)
+      .eq("kind", "full")
       .maybeSingle()
     if (bookError) throw bookError
     if (!book) return NextResponse.json({ error: "Book not found" }, { status: 404 })

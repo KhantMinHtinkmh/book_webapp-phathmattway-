@@ -20,7 +20,7 @@ export default function AdminPathsPage() {
   const [busy, setBusy] = useState(false)
 
   function refresh() {
-    return Promise.all([loadAdminPaths(), loadAdminBooks()]).then(([nextRows, nextBooks]) => {
+    return Promise.all([loadAdminPaths(), loadAdminBooks("summary")]).then(([nextRows, nextBooks]) => {
       setRows(nextRows)
       setBooks(nextBooks)
     })

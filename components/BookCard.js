@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { shortText } from "@/lib/books"
+import { bookHref, shortText } from "@/lib/books"
 import { t } from "@/lib/i18n"
 import { useApp } from "./Providers"
 import { Cover } from "./Cover"
@@ -12,7 +12,7 @@ export function BookCard({ book, compact = false, pending = false, href }) {
   const title = compact ? shortText(text.title, 4) : text.title
   const author = compact ? shortText(text.author, 3) : text.author
   return (
-    <Link href={href || `/book/${book.slug}`} className={`book-card${compact ? " book-card-compact" : ""}${pending ? " is-pending" : ""}`}>
+    <Link href={href || bookHref(book)} className={`book-card${compact ? " book-card-compact" : ""}${pending ? " is-pending" : ""}`}>
       {pending ? <span className="pending-chip">{t(lang, "pendingChip")}</span> : null}
       <Cover book={book} lang={lang} />
       <strong>{title}</strong>

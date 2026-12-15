@@ -8,8 +8,8 @@ import { useApp } from "@/components/Providers"
 
 export default function LibraryReadPage() {
   const { slug } = useParams()
-  const { lang, books, owned, user, authReady, ready } = useApp()
-  const book = books.find((item) => item.slug === slug)
+  const { lang, books, fullBooks, owned, user, authReady, ready } = useApp()
+  const book = books.find((item) => item.slug === slug) || (fullBooks || []).find((item) => item.slug === slug)
 
   if (!authReady || !ready) {
     return (
@@ -41,7 +41,7 @@ export default function LibraryReadPage() {
     return (
       <div className="page empty">
         <h1>{t(lang, "readerNeedPurchase")}</h1>
-        <Link href={`/book/${book.slug}`}>{book[lang].title}</Link>
+        <Link href={book.kind === "full" ? `/full-books/${book.slug}` : `/book/${book.slug}`}>{book[lang].title}</Link>
       </div>
     )
   }

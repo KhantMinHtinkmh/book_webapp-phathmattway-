@@ -15,8 +15,9 @@ export async function GET(request) {
 
     const { data: book } = await client
       .from("books")
-      .select("slug, title, epub_path")
+      .select("slug, title, epub_path, kind")
       .eq("slug", slug)
+      .eq("kind", "full")
       .maybeSingle()
     if (!book?.epub_path) return NextResponse.json({ error: "No EPUB for this book" }, { status: 404 })
 

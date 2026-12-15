@@ -37,6 +37,18 @@ export function DiscoverHome() {
 
       <HomeBanner />
 
+      <section className="discover-block">
+        <div className="discover-head">
+          <h2>{t(lang, "fullBooks")}</h2>
+          <Link href="/full-books">{t(lang, "seeAll")}</Link>
+        </div>
+        <div className="discover-scroll discover-covers">
+          {(discover.fullBooks || []).map((book) => (
+            <CoverTile key={`full-${book.slug}`} book={book} lang={lang} />
+          ))}
+        </div>
+      </section>
+
       <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "forYou")}</h2>
         <div className="discover-scroll discover-covers">
@@ -182,7 +194,7 @@ export function DiscoverHome() {
 
 function CoverTile({ book, lang }) {
   return (
-    <Link href={`/book/${book.slug}`} className="cover-tile">
+    <Link href={book.kind === "full" ? `/full-books/${book.slug}` : `/book/${book.slug}`} className="cover-tile">
       <Cover book={book} size="lg" />
       <strong>{book[lang].title}</strong>
       <span>{book[lang].author}</span>

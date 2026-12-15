@@ -26,10 +26,11 @@ export default async function sitemap() {
   ]
 
   try {
-    const { books, categories, discover } = await loadCatalog()
+    const { books, fullBooks, categories, discover } = await loadCatalog()
     return [
       ...staticRoutes,
       ...(books || []).map((book) => entry(`/book/${book.slug}`, { changeFrequency: "weekly", priority: 0.9 })),
+      ...(fullBooks || []).map((book) => entry(`/full-books/${book.slug}`, { changeFrequency: "weekly", priority: 0.8 })),
       ...(categories || []).map((category) => entry(`/category/${category.slug}`, { priority: 0.6 })),
       ...(discover.collections || []).map((item) => entry(`/collection/${item.slug}`, { priority: 0.6 })),
       ...(discover.paths || []).map((item) => entry(`/path/${item.slug}`, { priority: 0.6 })),

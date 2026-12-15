@@ -6,10 +6,11 @@ import { booksFromSlugs } from "@/components/LibraryList"
 import { useApp } from "@/components/Providers"
 
 export default function LibraryPage() {
-  const { lang, library, owned, history, books, user } = useApp()
+  const { lang, library, owned, history, books, fullBooks, user } = useApp()
+  const titles = [...(books || []), ...(fullBooks || [])]
   const saved = books.filter((book) => library.includes(book.slug))
-  const downloads = books.filter((book) => owned.includes(book.slug) && book.hasEpub)
-  const finished = books.filter((book) => owned.includes(book.slug))
+  const downloads = titles.filter((book) => owned.includes(book.slug) && book.hasEpub)
+  const finished = titles.filter((book) => owned.includes(book.slug))
   const recent = booksFromSlugs(books, history)
 
   return (

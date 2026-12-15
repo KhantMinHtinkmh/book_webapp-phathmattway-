@@ -81,6 +81,7 @@ export function Providers({ children }) {
   const [ready, setReady] = useState(false)
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
+  const [fullBooks, setFullBooks] = useState([])
   const [banners, setBanners] = useState([])
   const [discover, setDiscover] = useState({
     paths: [],
@@ -97,8 +98,10 @@ export function Providers({ children }) {
   const [authReady, setAuthReady] = useState(false)
   const [maintenance, setMaintenance] = useState({ flags: {}, onAllowList: false, allowedFeatures: [] })
   const booksRef = useRef([])
+  const fullBooksRef = useRef([])
   const ownedRef = useRef([])
   booksRef.current = books
+  fullBooksRef.current = fullBooks
   ownedRef.current = owned
 
   useEffect(() => {
@@ -139,9 +142,10 @@ export function Providers({ children }) {
     }
     document.addEventListener("visibilitychange", onVis)
     loadCatalog()
-      .then(({ categories: nextCategories, books: nextBooks, banners: nextBanners, discover: nextDiscover }) => {
+      .then(({ categories: nextCategories, books: nextBooks, fullBooks: nextFullBooks, banners: nextBanners, discover: nextDiscover }) => {
         setCategories(nextCategories)
         setBooks(nextBooks)
+        setFullBooks(nextFullBooks || [])
         setBanners(nextBanners)
         if (nextDiscover) setDiscover(nextDiscover)
         setCatalogError("")
@@ -224,12 +228,14 @@ export function Providers({ children }) {
   }, [])
 
   const ensureBook = useCallback(async (slug, { withSummary = false } = {}) => {
-    const current = booksRef.current.find((book) => book.slug === slug)
+    const current =
+      booksRef.current.find((book) => book.slug === slug) || fullBooksRef.current.find((book) => book.slug === slug)
     if (withSummary && current?.en?.summary?.length) return current
     if (!withSummary && current) return current
     const full = await loadBook(slug, { withSummary })
     if (!full) return current || null
-    setBooks((list) => {
+    const setter = full.kind === "full" ? setFullBooks : setBooks
+    setter((list) => {
       const index = list.findIndex((book) => book.slug === slug)
       if (index === -1) return [...list, full]
       const next = list.slice()
@@ -402,6 +408,7 @@ export function Providers({ children }) {
       claimStatus,
       categories,
       books,
+      fullBooks,
       banners,
       discover,
       catalogError,
@@ -429,6 +436,7 @@ export function Providers({ children }) {
       approval,
       categories,
       books,
+      fullBooks,
       banners,
       discover,
       catalogError,
