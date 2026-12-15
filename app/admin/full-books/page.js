@@ -77,6 +77,12 @@ export default function AdminFullBooksPage() {
         </Link>
       }
     >
+      <p className="admin-copy">{t(lang, "adminFullBooksHint")}</p>
+      <p>
+        <Link href="/admin/full-books/new" className="admin-primary">
+          {t(lang, "adminNewFullBook")}
+        </Link>
+      </p>
       {error ? <p className="admin-alert">{error}</p> : null}
       {ordered.length === 0 ? <p className="admin-empty">{t(lang, "fullBooksEmpty")}</p> : null}
       {ordered.length > 0 ? (
