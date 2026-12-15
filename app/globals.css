@@ -369,6 +369,117 @@ button { cursor: pointer; }
   line-height: 1.5;
   text-align: center;
 }
+.detail-body {
+  width: 100%;
+  margin-top: 8px;
+  padding-bottom: 24px;
+}
+.book-section {
+  margin: 28px 0 0;
+  text-align: left;
+}
+.book-section h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+.book-section p {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.more-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc li + li { border-top: 1px solid var(--line); }
+.toc a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 18px;
+  gap: 10px;
+  align-items: start;
+  padding: 16px 0;
+}
+.toc-num {
+  color: var(--muted);
+  font-weight: 700;
+}
+.toc-title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.toc-go {
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+.book-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  width: min(640px, calc(100% - 28px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  z-index: 30;
+}
+.book-dock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #f5c400;
+  color: #1a1220;
+  font-weight: 800;
+  text-decoration: none;
+}
+.book-dock-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.app:has(.book-dock) {
+  padding-bottom: calc(220px + env(safe-area-inset-bottom));
+}
+.chapter-bar-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.chapter-detail .detail-bar {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+}
+.chapter-view { width: 100%; }
+.chapter-next {
+  display: block;
+  margin-top: 22px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}
 .admin-form textarea.admin-blurb { min-height: 96px; }
 .meta {
   display: grid;
@@ -1911,27 +2022,37 @@ button { cursor: pointer; }
     position: sticky;
     top: 88px;
     margin: 0;
+    grid-column: 1;
+    grid-row: 2 / 4;
   }
   .detail .cover-lg {
     width: 100%;
     max-width: 200px;
     margin: 0;
   }
+  .detail-intro {
+    grid-column: 2;
+  }
   .detail-intro h1 {
     font-size: 28px;
     text-align: left;
   }
   .detail-intro .byline,
-  .detail-intro .detail-subtitle { text-align: left; }
-  .detail-intro .buy,
-  .detail-intro .buy-ghost {
-    width: 100%;
+  .detail-intro .detail-subtitle,
+  .detail-intro .detail-meta { text-align: left; }
+  .detail-body {
+    grid-column: 2;
     min-width: 0;
-    margin-top: 8px;
-    padding: 12px 14px;
+  }
+  .book-dock {
+    bottom: 24px;
+  }
+  .app:has(.book-dock) {
+    padding-bottom: 120px;
   }
   .detail > .detail-read,
-  .detail > .summary-gate {
+  .detail > .summary-gate,
+  .chapter-view {
     grid-column: 2;
     min-width: 0;
   }

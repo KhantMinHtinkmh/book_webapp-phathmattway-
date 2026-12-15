@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { t } from "@/lib/i18n"
 import { Cover } from "@/components/Cover"
+import { BookDock } from "@/components/BookDock"
 import { PaymentModal } from "@/components/PaymentModal"
-import { ChapterReader } from "@/components/ChapterReader"
 import { useApp } from "@/components/Providers"
 import { MaintenanceScreen } from "@/components/MaintenanceScreen"
 import { isFeatureBlocked } from "@/lib/maintenance"
@@ -19,6 +19,7 @@ export default function BookPage() {
   const [book, setBook] = useState(() => books.find((item) => item.slug === slug) || null)
   const [notice, setNotice] = useState("")
   const [payOpen, setPayOpen] = useState(false)
+  const [bioOpen, setBioOpen] = useState(false)
 
   useEffect(() => {
     if (!authReady) return
@@ -50,8 +51,9 @@ export default function BookPage() {
   }
 
   const text = book[lang]
-  const canRead = Boolean(user)
-  const next = encodeURIComponent(`/book/${book.slug}`)
+  const chapters = text.chapters?.length ? text.chapters : []
+  const firstChapter = `/book/${book.slug}/chapter/1`
+  const readHref = user ? firstChapter : `/login?next=${encodeURIComponent(firstChapter)}`
 
   async function share() {
     const url = window.location.href
@@ -63,9 +65,13 @@ export default function BookPage() {
     setNotice(t(lang, "copied"))
   }
 
-  function blockCopy(event) {
-    event.preventDefault()
+  function chapterHref(index) {
+    const path = `/book/${book.slug}/chapter/${index + 1}`
+    return user ? path : `/login?next=${encodeURIComponent(path)}`
   }
+
+  const bio = text.authorBio || ""
+  const bioShort = bio.length > 220 && !bioOpen ? `${bio.slice(0, 220).trim()}…` : bio
 
   return (
     <article className="detail">
@@ -79,57 +85,73 @@ export default function BookPage() {
       </div>
       <div className="detail-hero">
         <Cover book={book} size="lg" />
-        <div className="detail-intro">
-          <h1>{text.title}</h1>
-          {text.subtitle ? <p className="detail-subtitle">{text.subtitle}</p> : null}
-          <p className="byline">
-            {t(lang, "by")} {text.author}
-          </p>
-          {text.blurb ? <p className="detail-blurb">{text.blurb}</p> : null}
-          <p className="detail-meta">
-            {book.minutes} {t(lang, "minutes")}
-            {text.collection ? ` · ${text.collection}` : ""}
-          </p>
-          {owned.includes(book.slug) && book.hasEpub ? (
-            <Link href={`/library/read/${book.slug}`} className="buy">
-              {t(lang, "readInApp")}
-            </Link>
-          ) : (
-            <button type="button" className="buy" onClick={() => setPayOpen(true)}>
-              {owned.includes(book.slug)
-                ? t(lang, "owned")
-                : pending.some((item) => item.slug === book.slug)
-                  ? t(lang, "pendingChip")
-                  : t(lang, "buy")}
-            </button>
-          )}
-        </div>
       </div>
-      {canRead ? (
-        <div className="detail-read">
-          {notice ? <p className="voice-note">{notice}</p> : null}
-          <div
-            className="summary-lock"
-            onCopy={blockCopy}
-            onCut={blockCopy}
-            onContextMenu={blockCopy}
-            onDragStart={blockCopy}
-          >
-            <ChapterReader lang={lang} chapters={text.chapters || []} />
-          </div>
-        </div>
-      ) : (
-        <section className="summary-gate">
-          <div className="choice-row">
-            <Link href={`/login?next=${next}`} className="choice on">
-              {t(lang, "logIn")}
-            </Link>
-            <Link href={`/signup?next=${next}`} className="choice">
-              {t(lang, "signUp")}
-            </Link>
-          </div>
-        </section>
-      )}
+      <div className="detail-intro">
+        <h1>{text.title}</h1>
+        {text.subtitle ? <p className="detail-subtitle">{text.subtitle}</p> : null}
+        <p className="byline">{text.author}</p>
+        <p className="detail-meta">
+          {book.minutes} {t(lang, "minutes")}
+          {text.collection ? ` · ${text.collection}` : ""}
+        </p>
+      </div>
+      <div className="detail-body">
+        {text.blurb ? (
+          <section className="book-section">
+            <h2>{t(lang, "bookDescription")}</h2>
+            <p>{text.blurb}</p>
+          </section>
+        ) : null}
+        {chapters.length ? (
+          <section className="book-section">
+            <h2>{t(lang, "contents")}</h2>
+            <ol className="toc">
+              {chapters.map((chapter, index) => (
+                <li key={`${chapter.title}-${index}`}>
+                  <Link href={chapterHref(index)}>
+                    <span className="toc-num">{index + 1}</span>
+                    <span className="toc-title">{chapter.title || `${t(lang, "chapter")} ${index + 1}`}</span>
+                    <span className="toc-go" aria-hidden="true">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+        {bio ? (
+          <section className="book-section">
+            <h2>{t(lang, "authorHeading")}</h2>
+            <p>
+              {bioShort}
+              {bio.length > 220 ? (
+                <>
+                  {" "}
+                  <button type="button" className="more-btn" onClick={() => setBioOpen((open) => !open)}>
+                    {t(lang, bioOpen ? "less" : "more")}
+                  </button>
+                </>
+              ) : null}
+            </p>
+          </section>
+        ) : null}
+        {owned.includes(book.slug) && book.hasEpub ? (
+          <Link href={`/library/read/${book.slug}`} className="buy">
+            {t(lang, "readInApp")}
+          </Link>
+        ) : (
+          <button type="button" className="buy" onClick={() => setPayOpen(true)}>
+            {owned.includes(book.slug)
+              ? t(lang, "owned")
+              : pending.some((item) => item.slug === book.slug)
+                ? t(lang, "pendingChip")
+                : t(lang, "buy")}
+          </button>
+        )}
+        {notice ? <p className="voice-note">{notice}</p> : null}
+      </div>
+      <BookDock lang={lang} readHref={readHref} onListen={() => setNotice(t(lang, "listenSoon"))} />
       {payOpen && checkoutBlocked ? (
         <div className="pay-overlay" role="dialog">
           <div className="pay-card">

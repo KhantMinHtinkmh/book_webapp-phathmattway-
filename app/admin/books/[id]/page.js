@@ -28,6 +28,7 @@ const empty = {
   author: "",
   category_id: "",
   description: "",
+  author_bio: "",
   summary: "",
   read_time: 15,
   price_mmk: 25000,
@@ -71,6 +72,7 @@ export default function AdminBookEditPage() {
           author: toUnicode(row.author || ""),
           category_id: row.category_id || "",
           description: toUnicode(row.description || ""),
+          author_bio: toUnicode(row.author_bio || ""),
           summary: row.summary || "",
           epub_path: row.epub_path || "",
           cover_url: row.cover_url || "",
@@ -102,6 +104,7 @@ export default function AdminBookEditPage() {
       author: form.author.trim(),
       category_id: form.category_id ? Number(form.category_id) : null,
       description: form.description.trim(),
+      author_bio: form.author_bio.trim(),
       summary: serializeChapters(chapters),
       read_time: Number(form.read_time) || 15,
       price_mmk: Number(form.price_mmk) || 25000,
@@ -190,6 +193,17 @@ export default function AdminBookEditPage() {
             value={form.description}
             onChange={(event) => setField("description", toUnicode(event.target.value))}
             placeholder={t(lang, "adminBlurbHint")}
+          />
+        </label>
+        <label>
+          {t(lang, "adminAuthorBio")}
+          <textarea
+            className="admin-blurb"
+            rows={5}
+            maxLength={1200}
+            value={form.author_bio}
+            onChange={(event) => setField("author_bio", toUnicode(event.target.value))}
+            placeholder={t(lang, "adminAuthorBioHint")}
           />
         </label>
         <label>
