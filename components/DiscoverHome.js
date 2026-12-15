@@ -16,7 +16,7 @@ const CAT_TONES = [
 ]
 
 export function DiscoverHome() {
-  const { lang, categories, discover, owned } = useApp()
+  const { lang, categories, discover, owned, books } = useApp()
   const [quoteIndex, setQuoteIndex] = useState(0)
   const quotes = discover.quotes || []
   const quote = quotes[quoteIndex]
@@ -61,15 +61,20 @@ export function DiscoverHome() {
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "forYou")}</h2>
         <div className="discover-scroll discover-covers">
           {(discover.forYou || []).map((book) => (
-            <Link key={book.slug} href={`/book/${book.slug}`} className="cover-tile">
-              <Cover book={book} size="lg" />
-              <strong>{book[lang].title}</strong>
-              <span>{book[lang].author}</span>
-            </Link>
+            <CoverTile key={book.slug} book={book} lang={lang} />
+          ))}
+        </div>
+      </section>
+
+      <section className="discover-block discover-desk-grid">
+        <h2>{t(lang, "bookList")}</h2>
+        <div className="desk-book-grid">
+          {(books || []).map((book) => (
+            <CoverTile key={book.slug} book={book} lang={lang} />
           ))}
         </div>
       </section>
@@ -96,15 +101,11 @@ export function DiscoverHome() {
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block discover-mobile-only">
         <h2>{t(lang, "weeklyNew")}</h2>
         <div className="discover-scroll discover-covers">
           {(discover.weeklyNew || []).map((book) => (
-            <Link key={book.slug} href={`/book/${book.slug}`} className="cover-tile">
-              <Cover book={book} size="lg" />
-              <strong>{book[lang].title}</strong>
-              <span>{book[lang].author}</span>
-            </Link>
+            <CoverTile key={book.slug} book={book} lang={lang} />
           ))}
         </div>
       </section>
@@ -170,7 +171,7 @@ export function DiscoverHome() {
         </div>
       </section>
 
-      <section className="discover-block">
+      <section className="discover-block" id="quotes">
         <h2>{t(lang, "quotes")}</h2>
         {quote ? (
           <div className="quote-card">
@@ -190,6 +191,16 @@ export function DiscoverHome() {
         ) : null}
       </section>
     </div>
+  )
+}
+
+function CoverTile({ book, lang }) {
+  return (
+    <Link href={`/book/${book.slug}`} className="cover-tile">
+      <Cover book={book} size="lg" />
+      <strong>{book[lang].title}</strong>
+      <span>{book[lang].author}</span>
+    </Link>
   )
 }
 

@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 import { Avatar } from "@/components/Avatar"
 import { InstallBanner } from "@/components/InstallBanner"
 import { t } from "@/lib/i18n"
@@ -18,9 +19,18 @@ const links = [
   { href: "/profile", key: "profile", icon: PersonIcon },
 ]
 
+const deskLinks = [
+  { href: "/", key: "discover" },
+  { href: "/library", key: "library" },
+  { href: "/categories", key: "bookList" },
+  { href: "/#quotes", key: "quotes" },
+]
+
 export function Shell({ children }) {
   const pathname = usePathname()
+  const router = useRouter()
   const { lang, setLang, user, profile, maintenance } = useApp()
+  const [query, setQuery] = useState("")
   if (pathname.startsWith("/admin")) {
     return children
   }
@@ -29,6 +39,12 @@ export function Shell({ children }) {
   const blocked = featureId ? isFeatureBlocked(maintenance, featureId) : false
   const featureKey = FEATURES.find((item) => item.id === featureId)?.key
 
+  function searchDesk(event) {
+    event.preventDefault()
+    const needle = query.trim()
+    router.push(needle ? `/search?q=${encodeURIComponent(needle)}` : "/search")
+  }
+
   return (
     <div className="stage">
       <div className={`app${lang === "my" ? " lang-my" : ""}`}>
@@ -36,6 +52,28 @@ export function Shell({ children }) {
           <Link href="/" className="brand">
             Phat Hmat Tway
           </Link>
+          <nav className="desk-nav">
+            {deskLinks.map((link) => {
+              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
+              return (
+                <Link key={link.href} href={link.href} className={active ? "active" : ""}>
+                  {t(lang, link.key)}
+                </Link>
+              )
+            })}
+          </nav>
+          <form className="desk-search" onSubmit={searchDesk}>
+            <input
+              name="q"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t(lang, "searchPlaceholder")}
+              aria-label={t(lang, "search")}
+            />
+            <button type="submit" aria-label={t(lang, "search")}>
+              <SearchIcon />
+            </button>
+          </form>
           <nav className="tabbar">
             {links.map((link) => {
               const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)
@@ -56,6 +94,10 @@ export function Shell({ children }) {
               MY
             </button>
           </div>
+          <Link href={user ? "/profile" : "/login"} className="desk-account">
+            {user ? <Avatar profile={profile} user={user} size={28} /> : null}
+            {user ? t(lang, "profile") : t(lang, "logIn")}
+          </Link>
         </header>
 
         <InstallBanner />
