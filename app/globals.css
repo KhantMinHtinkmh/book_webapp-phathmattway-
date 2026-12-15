@@ -2406,14 +2406,16 @@ button { cursor: pointer; }
   .discover-covers {
     display: grid;
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, 160px);
     grid-auto-columns: unset;
+    justify-content: start;
     overflow: visible;
     scroll-snap-type: none;
+    gap: 16px 18px;
   }
-  .cover-tile,
-  .cover-tile .cover-lg {
-    width: 100%;
+  .discover-covers .cover-tile,
+  .discover-covers .cover-tile .cover-lg {
+    width: 160px;
   }
 }
 
@@ -2435,8 +2437,12 @@ button { cursor: pointer; }
     gap: 20px;
   }
   .discover-covers {
-    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    grid-template-columns: repeat(auto-fill, 168px);
     gap: 20px 18px;
+  }
+  .discover-covers .cover-tile,
+  .discover-covers .cover-tile .cover-lg {
+    width: 168px;
   }
   .path-card-art { height: 200px; }
   .collection-art { height: 168px; }
