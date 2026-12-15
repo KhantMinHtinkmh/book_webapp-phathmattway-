@@ -2749,30 +2749,29 @@ a.buy, a.pay-paid {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: var(--reader-bg, #f6f1e4);
-  color: var(--reader-ink, #1c1914);
+  background: var(--reader-bg, #e8dfd0);
+  color: var(--reader-ink, #2b241c);
 }
 .reader-page {
   position: relative;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  background: var(--reader-bg, #f6f1e4);
-  color: var(--reader-ink, #1c1914);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--reader-bg, #e8dfd0);
+  color: var(--reader-ink, #2b241c);
 }
 .reader-page.is-focus .reader-bar,
-.reader-page.is-focus .reader-nav {
+.reader-page.is-focus .reader-rail,
+.reader-page.is-focus .reader-corner,
+.reader-page.is-focus .reader-folio {
   opacity: 0;
   pointer-events: none;
 }
 .reader-bar {
   display: flex;
-  justify-content: space-between;
   gap: 10px;
   align-items: center;
-  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
-  background: var(--reader-bar, #fffaf0);
-  border-bottom: 1px solid var(--reader-line, #e5dcc8);
+  padding: max(10px, env(safe-area-inset-top)) 16px 8px;
   transition: opacity 0.2s ease;
 }
 .reader-icon {
@@ -2781,10 +2780,11 @@ a.buy, a.pay-paid {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--reader-line, #e5dcc8);
+  background: var(--reader-tool, #fffdf8);
   color: inherit;
   font-size: 18px;
   font-weight: 700;
+  box-shadow: 0 6px 18px rgba(60, 40, 10, 0.08);
 }
 .reader-bar-text {
   display: grid;
@@ -2799,84 +2799,95 @@ a.buy, a.pay-paid {
   text-overflow: ellipsis;
 }
 .reader-bar-text span {
-  color: var(--reader-muted, #7a7266);
+  color: var(--reader-muted, #8a7f70);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.reader-tools {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.reader-tools button,
-.reader-nav button {
-  border: 1px solid var(--reader-line, #e5dcc8);
-  background: var(--reader-bar, #fffaf0);
-  color: inherit;
-  border-radius: 999px;
-  padding: 8px 12px;
-  font-weight: 700;
-}
-.reader-progress {
-  display: block;
-  width: 100%;
-  height: 4px;
-  padding: 0;
-  border: 0;
-  background: var(--reader-line, #e5dcc8);
-}
-.reader-progress i {
-  display: block;
-  height: 100%;
-  background: var(--reader-accent, #c4a35a);
+.reader-paper {
+  min-height: 0;
+  margin: 0 58px 8px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--reader-page, #f7f1e6);
+  box-shadow: 0 18px 40px rgba(70, 50, 20, 0.12);
 }
 .reader-stage {
   min-height: 0;
   height: 100%;
   user-select: none;
-  background: var(--reader-bg, #f6f1e4);
+  background: var(--reader-page, #f7f1e6);
 }
 .reader-stage iframe {
   border: 0;
 }
-.reader-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
-  background: var(--reader-bar, #fffaf0);
-  border-top: 1px solid var(--reader-line, #e5dcc8);
+.reader-rail {
+  position: absolute;
+  right: 10px;
+  top: 46%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 10px;
+  z-index: 3;
   transition: opacity 0.2s ease;
 }
-.reader-nav em {
+.reader-rail button,
+.reader-corner,
+.reader-page-btn,
+.reader-search-nav button,
+.reader-type button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--reader-tool, #fffdf8);
+  color: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: 0 8px 20px rgba(60, 40, 10, 0.1);
+}
+.reader-corner {
+  position: absolute;
+  right: 68px;
+  bottom: 78px;
+  z-index: 3;
+  transition: opacity 0.2s ease;
+}
+.reader-folio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+  transition: opacity 0.2s ease;
+}
+.reader-folio em {
   font-style: normal;
-  color: var(--reader-muted, #7a7266);
+  color: var(--reader-muted, #8a7f70);
   font-size: 13px;
   font-weight: 700;
 }
+.reader-folio span { font-weight: 600; opacity: 0.8; }
 .reader-error,
 .reader-status {
   margin: 24px 16px;
-  color: var(--reader-muted, #7a7266);
+  color: var(--reader-muted, #8a7f70);
 }
 .reader-toc {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(40, 28, 12, 0.42);
   display: grid;
   place-items: end center;
-  z-index: 4;
+  z-index: 5;
 }
 .reader-toc-card {
-  width: min(520px, 100%);
+  width: min(560px, 100%);
   max-height: 78dvh;
   overflow: auto;
-  background: var(--reader-bar, #fffaf0);
-  color: var(--reader-ink, #1c1914);
+  background: var(--reader-tool, #fffdf8);
+  color: var(--reader-ink, #2b241c);
   border-radius: 22px 22px 0 0;
   padding: 16px 16px max(20px, env(safe-area-inset-bottom));
 }
@@ -2891,8 +2902,8 @@ a.buy, a.pay-paid {
   margin: 0;
   padding: 0;
 }
-.reader-toc-card li + li { border-top: 1px solid var(--reader-line, #e5dcc8); }
-.reader-toc-card button {
+.reader-toc-card li + li { border-top: 1px solid var(--reader-line, #ddd3c4); }
+.reader-toc-card ol button {
   width: 100%;
   text-align: left;
   background: none;
@@ -2901,6 +2912,34 @@ a.buy, a.pay-paid {
   padding: 12px 4px;
   font: inherit;
 }
+.reader-search input {
+  width: 100%;
+  border: 1px solid var(--reader-line, #ddd3c4);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font: inherit;
+  background: var(--reader-page, #f7f1e6);
+  color: inherit;
+}
+.reader-search-meta {
+  margin: 10px 0 6px;
+  color: var(--reader-muted, #8a7f70);
+  font-size: 13px;
+}
+.reader-search-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.reader-search .is-active { font-weight: 800; color: var(--reader-accent, #c4a35a); }
+.reader-type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 0 8px;
+}
+.reader-type em { font-style: normal; font-weight: 800; }
 .full-book-tile { min-width: 0; }
 .full-book-meta {
   margin: 6px 0 0;
@@ -2911,5 +2950,6 @@ a.buy, a.pay-paid {
 .full-books-page .shelf-grid { margin: 18px 0 28px; }
 
 @media (min-width: 900px) {
-  .reader-bar, .reader-nav { width: min(860px, 100%); margin-left: auto; margin-right: auto; }
+  .reader-paper { margin: 0 auto 12px; width: min(720px, calc(100% - 140px)); }
+  .reader-bar, .reader-folio { width: min(720px, calc(100% - 140px)); margin-left: auto; margin-right: auto; }
 }
