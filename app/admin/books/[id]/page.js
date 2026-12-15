@@ -11,6 +11,7 @@ import {
   loadAdminCategories,
   slugFromTitle,
   updateAdminBook,
+  uploadBookCover,
   uploadBookEpub,
 } from "@/lib/admin"
 import { notifyCatalogChange } from "@/lib/notify-admin"
@@ -33,6 +34,7 @@ const empty = {
   featured: false,
   published: true,
   epub_path: "",
+  cover_url: "",
 }
 
 export default function AdminBookEditPage() {
@@ -49,6 +51,8 @@ export default function AdminBookEditPage() {
   const [chapters, setChapters] = useState(() => ensureChapterCount([], 5))
   const [chapterIndex, setChapterIndex] = useState(0)
   const [epubFile, setEpubFile] = useState(null)
+  const [coverFile, setCoverFile] = useState(null)
+  const [coverPreview, setCoverPreview] = useState("")
 
   useEffect(() => {
     if (!authReady || !isAdmin) return
@@ -69,6 +73,7 @@ export default function AdminBookEditPage() {
           description: toUnicode(row.description || ""),
           summary: row.summary || "",
           epub_path: row.epub_path || "",
+          cover_url: row.cover_url || "",
           read_time: row.read_time || 15,
           price_mmk: row.price_mmk || 25000,
           featured: Boolean(row.featured),
@@ -77,6 +82,7 @@ export default function AdminBookEditPage() {
         const loaded = parseChapters(row.summary)
         setChapters(ensureChapterCount(loaded, Math.max(5, loaded.length)))
         setChapterIndex(0)
+        setCoverPreview(row.cover_url || "")
         setSavedPrice(Number(row.price_mmk) || 25000)
         setSavedPublished(Boolean(row.published))
       })
@@ -101,7 +107,14 @@ export default function AdminBookEditPage() {
       price_mmk: Number(form.price_mmk) || 25000,
       featured: Boolean(form.featured),
       published: Boolean(form.published),
+      cover_url: form.cover_url || null,
     }
+  }
+
+  function pickCover(file) {
+    setCoverFile(file || null)
+    if (coverPreview && coverPreview.startsWith("blob:")) URL.revokeObjectURL(coverPreview)
+    setCoverPreview(file ? URL.createObjectURL(file) : form.cover_url || "")
   }
 
   async function save(event) {
@@ -111,17 +124,16 @@ export default function AdminBookEditPage() {
     try {
       if (isNew) {
         const created = await createAdminBook(payload())
-        if (epubFile && created?.slug) {
-          const path = await uploadBookEpub(created.slug, epubFile)
-          await updateAdminBook(created.id, { epub_path: path })
-        }
+        const extras = {}
+        if (coverFile && created?.slug) extras.cover_url = await uploadBookCover(created.slug, coverFile)
+        if (epubFile && created?.slug) extras.epub_path = await uploadBookEpub(created.slug, epubFile)
+        if (Object.keys(extras).length) await updateAdminBook(created.id, extras)
         router.replace(`/admin/books/${created.id}`)
         return
       }
       const next = payload()
-      if (epubFile && next.slug) {
-        next.epub_path = await uploadBookEpub(next.slug, epubFile)
-      }
+      if (coverFile && next.slug) next.cover_url = await uploadBookCover(next.slug, coverFile)
+      if (epubFile && next.slug) next.epub_path = await uploadBookEpub(next.slug, epubFile)
       await updateAdminBook(id, next)
       if (Number(next.price_mmk) !== Number(savedPrice)) {
         await notifyCatalogChange({ kind: "price", title: next.title, from: savedPrice, to: next.price_mmk })
@@ -173,6 +185,37 @@ export default function AdminBookEditPage() {
         </label>
         <p className="admin-copy">
           <Link href="/admin/categories">{t(lang, "adminCategoryLink")}</Link>
+        </p>
+        <label>
+          {t(lang, "adminCover")}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(event) => pickCover(event.target.files?.[0] || null)}
+          />
+        </label>
+        {coverPreview ? (
+          <div className="admin-cover-preview">
+            <img src={coverPreview} alt="" />
+            <button
+              type="button"
+              className="admin-ghost"
+              onClick={() => {
+                pickCover(null)
+                setField("cover_url", "")
+                setCoverPreview("")
+              }}
+            >
+              {t(lang, "adminCoverRemove")}
+            </button>
+          </div>
+        ) : null}
+        <p className="admin-copy">
+          {coverFile
+            ? coverFile.name
+            : form.cover_url
+              ? t(lang, "adminCoverReady")
+              : t(lang, "adminCoverHint")}
         </p>
         <label>
           {t(lang, "minutes")}

@@ -1348,6 +1348,18 @@ button { cursor: pointer; }
   resize: vertical;
   font-family: var(--font-ui), var(--font-my), sans-serif;
 }
+.admin-cover-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.admin-cover-preview img {
+  width: 120px;
+  height: 168px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #101b33;
+}
 .admin-form button[type="submit"] {
   width: fit-content;
   border: 0;
