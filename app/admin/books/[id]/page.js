@@ -98,7 +98,7 @@ export default function AdminBookEditPage() {
     return {
       slug: isNew ? slugFromTitle(title) : form.slug || slugFromTitle(title),
       title,
-      subtitle: form.description.trim(),
+      subtitle: form.subtitle.trim(),
       author: form.author.trim(),
       category_id: form.category_id ? Number(form.category_id) : null,
       description: form.description.trim(),
@@ -167,6 +167,15 @@ export default function AdminBookEditPage() {
         <label>
           {t(lang, "adminTitle")}
           <input value={form.title} onChange={(event) => setField("title", toUnicode(event.target.value))} required />
+        </label>
+        <label>
+          {t(lang, "adminSubtitle")}
+          <input
+            value={form.subtitle}
+            maxLength={120}
+            onChange={(event) => setField("subtitle", toUnicode(event.target.value))}
+            placeholder={t(lang, "adminSubtitleHint")}
+          />
         </label>
         <label>
           {t(lang, "adminAuthor")}

@@ -81,6 +81,7 @@ export default function BookPage() {
         <Cover book={book} size="lg" />
         <div className="detail-intro">
           <h1>{text.title}</h1>
+          {text.subtitle ? <p className="detail-subtitle">{text.subtitle}</p> : null}
           <p className="byline">
             {t(lang, "by")} {text.author}
           </p>

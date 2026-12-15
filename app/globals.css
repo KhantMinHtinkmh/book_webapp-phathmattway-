@@ -353,7 +353,14 @@ button { cursor: pointer; }
   font-size: 14px;
 }
 .detail .cover-lg { margin: 8px auto 22px; }
-.detail h1, .detail .byline { text-align: center; }
+.detail h1, .detail .byline, .detail-subtitle { text-align: center; }
+.detail-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
 .detail-blurb {
   margin: 10px auto 0;
   max-width: 36rem;
@@ -1914,7 +1921,8 @@ button { cursor: pointer; }
     font-size: 28px;
     text-align: left;
   }
-  .detail-intro .byline { text-align: left; }
+  .detail-intro .byline,
+  .detail-intro .detail-subtitle { text-align: left; }
   .detail-intro .buy,
   .detail-intro .buy-ghost {
     width: 100%;
